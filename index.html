@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>ROOM WARS</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+min-height:100vh;
+background:radial-gradient(ellipse at top,#192d4b,#080d19 65%);
+color:#fff;
+font-family:Tahoma,Arial,sans-serif
+}
+.container{
+width:min(100% - 30px,900px);
+margin:auto;
+padding:30px 0
+}
+header{text-align:center;margin-bottom:28px}
+.logo{color:#a9c4e8;font-size:13px;letter-spacing:3px;font-weight:bold}
+h1{font-size:36px;margin:18px 0 8px}
+h1 span{color:#f5c451}
+.subtitle{color:#91a2bd;font-size:13px}
+.founder{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:22px;
+margin:25px 0;
+border:1px solid #a47b30;
+border-radius:18px;
+background:linear-gradient(120deg,#35280f,#17191d);
+}
+.founder h2{display:inline;color:#ffe2a0;font-size:19px}
+.founder p{font-size:12px;color:#c8b98f}
+.crown{font-size:25px}
+.founder-number{
+width:62px;height:62px;
+display:grid;place-items:center;
+border-radius:16px;
+background:linear-gradient(145deg,#ffe49a,#c58c27);
+color:#33220a;font-size:29px;font-weight:bold
+}
+.section-head{
+display:flex;justify-content:space-between;
+align-items:center;margin-bottom:15px
+}
+.section-head h2{font-size:17px}
+.section-head span{font-size:11px;color:#91a2bd}
+.rooms{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:11px
+}
+.room{
+padding:16px 5px;
+border:1px solid #263a58;
+border-radius:14px;
+background:linear-gradient(160deg,#14233b,#0e1728);
+color:white;cursor:pointer;
+font-family:inherit
+}
+.room:active{transform:scale(.96)}
+.room-number{display:block;font-size:22px;font-weight:bold;margin-bottom:7px}
+.room-info{font-size:10px;color:#9aacc7}
+.room.full{opacity:.45;cursor:not-allowed}
+.room.full .room-info{color:#ff9b9b}
+footer{text-align:center;color:#657895;font-size:11px;margin-top:30px}
+.overlay{
+display:none;position:fixed;inset:0;
+background:#000b;place-items:center;padding:20px
+}
+.overlay.open{display:grid}
+.dialog{
+width:min(100%,370px);padding:25px;
+border:1px solid #304666;border-radius:19px;
+background:#101a2c;text-align:center
+}
+.dialog-number{font-size:38px;color:#8fc2ff;font-weight:bold}
+.dialog p{color:#91a2bd;font-size:13px;line-height:1.8}
+.dialog button{
+padding:12px 25px;border:0;border-radius:10px;
+background:#2567b7;color:white;cursor:pointer;
+font-family:inherit
+}
+@media(max-width:560px){
+.rooms{grid-template-columns:repeat(3,1fr)}
+h1{font-size:30px}
+}
+@media(min-width:561px) and (max-width:760px){
+.rooms{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+<header>
+<div class="logo">⚔ ROOM WARS</div>
+<h1>اختر <span>غرفتك</span></h1>
+<p class="subtitle">انضم إلى غرفتك وابدأ رحلة المنافسة والتحديات</p>
+</header>
+
+<section class="founder">
+<div>
+<div><span class="crown">👑</span><h2>غرفة المؤسس</h2></div>
+<p>الغرفة المميزة في ROOM WARS</p>
+</div>
+<div class="founder-number">51</div>
+</section>
+
+<div class="section-head">
+<h2>الغرف المتاحة</h2>
+<span>50 غرفة · 9 طلاب لكل غرفة</span>
+</div>
+
+<section class="rooms" id="rooms"></section>
+
+<footer>ROOM WARS · المنافسة تبدأ من غرفتك</footer>
+
+</main>
+
+<div class="overlay" id="overlay">
+<div class="dialog">
+<div class="dialog-number" id="roomNumber"></div>
+<h2 id="roomTitle"></h2>
+<p id="roomDescription"></p>
+<button onclick="closeDialog()">حسناً</button>
+</div>
+</div>
+
+<script>
+const MAX_STUDENTS = 9;
+const roomCounts = Array(50).fill(0);
+
+const roomsElement = document.getElementById("rooms");
+const overlay = document.getElementById("overlay");
+
+function renderRooms(){
+roomsElement.innerHTML = "";
+
+roomCounts.forEach((count,index)=>{
+const number = index + 1;
+const full = count >= MAX_STUDENTS;
+
+const button = document.createElement("button");
+button.className = "room" + (full ? " full" : "");
+button.disabled = full;
+
+const roomNumber = document.createElement("span");
+roomNumber.className = "room-number";
+roomNumber.textContent = String(number).padStart(2,"0");
+
+const roomInfo = document.createElement("span");
+roomInfo.className = "room-info";
+roomInfo.textContent = full
+? "مكتملة"
+: count + " / 9 طلاب";
+
+button.append(roomNumber,roomInfo);
+
+button.addEventListener("click",()=>{
+openRoom(number,count);
+});
+
+roomsElement.appendChild(button);
+});
+}
+
+function openRoom(number,count){
+document.getElementById("roomNumber").textContent =
+String(number).padStart(2,"0");
+
+document.getElementById("roomTitle").textContent =
+"الغرفة " + number;
+
+document.getElementById("roomDescription").textContent =
+"عدد الطلاب المسجلين: " + count +
+" من " + MAX_STUDENTS +
+". التسجيل الفعلي سنضيفه في الخطوات القادمة.";
+
+overlay.classList.add("open");
+}
+
+function closeDialog(){
+overlay.classList.remove("open");
+}
+
+overlay.addEventListener("click",event=>{
+if(event.target === overlay) closeDialog();
+});
+
+renderRooms();
+</script>
+
+</body>
+</html>
