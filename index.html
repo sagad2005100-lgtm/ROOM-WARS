@@ -4,200 +4,230 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080d19">
+<meta name="theme-color" content="#080d1b">
 <title>ROOM WARS</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-min-height:100vh;
-background:radial-gradient(ellipse at top,#192d4b,#080d19 65%);
-color:#fff;
-font-family:Tahoma,Arial,sans-serif
-}
-.container{
-width:min(100% - 30px,900px);
-margin:auto;
-padding:30px 0
-}
-header{text-align:center;margin-bottom:28px}
-.logo{color:#a9c4e8;font-size:13px;letter-spacing:3px;font-weight:bold}
-h1{font-size:36px;margin:18px 0 8px}
-h1 span{color:#f5c451}
-.subtitle{color:#91a2bd;font-size:13px}
-.founder{
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:22px;
-margin:25px 0;
-border:1px solid #a47b30;
-border-radius:18px;
-background:linear-gradient(120deg,#35280f,#17191d);
-}
-.founder h2{display:inline;color:#ffe2a0;font-size:19px}
-.founder p{font-size:12px;color:#c8b98f}
-.crown{font-size:25px}
-.founder-number{
-width:62px;height:62px;
-display:grid;place-items:center;
-border-radius:16px;
-background:linear-gradient(145deg,#ffe49a,#c58c27);
-color:#33220a;font-size:29px;font-weight:bold
-}
-.section-head{
-display:flex;justify-content:space-between;
-align-items:center;margin-bottom:15px
-}
-.section-head h2{font-size:17px}
-.section-head span{font-size:11px;color:#91a2bd}
-.rooms{
-display:grid;
-grid-template-columns:repeat(5,1fr);
-gap:11px
-}
-.room{
-padding:16px 5px;
-border:1px solid #263a58;
-border-radius:14px;
-background:linear-gradient(160deg,#14233b,#0e1728);
-color:white;cursor:pointer;
-font-family:inherit
-}
-.room:active{transform:scale(.96)}
-.room-number{display:block;font-size:22px;font-weight:bold;margin-bottom:7px}
-.room-info{font-size:10px;color:#9aacc7}
-.room.full{opacity:.45;cursor:not-allowed}
-.room.full .room-info{color:#ff9b9b}
-footer{text-align:center;color:#657895;font-size:11px;margin-top:30px}
-.overlay{
-display:none;position:fixed;inset:0;
-background:#000b;place-items:center;padding:20px
-}
-.overlay.open{display:grid}
-.dialog{
-width:min(100%,370px);padding:25px;
-border:1px solid #304666;border-radius:19px;
-background:#101a2c;text-align:center
-}
-.dialog-number{font-size:38px;color:#8fc2ff;font-weight:bold}
-.dialog p{color:#91a2bd;font-size:13px;line-height:1.8}
-.dialog button{
-padding:12px 25px;border:0;border-radius:10px;
-background:#2567b7;color:white;cursor:pointer;
-font-family:inherit
-}
-@media(max-width:560px){
-.rooms{grid-template-columns:repeat(3,1fr)}
-h1{font-size:30px}
-}
-@media(min-width:561px) and (max-width:760px){
-.rooms{grid-template-columns:repeat(4,1fr)}
-}
+body{margin:0;padding:20px 14px 40px;background:#080d1b;color:#fff;font-family:Tahoma,Arial,sans-serif}
+.container{max-width:850px;margin:auto}
+header{text-align:center;margin:18px 0 25px}
+h1{margin:0;font-size:34px;letter-spacing:2px;color:#e8edf9}
+.subtitle{color:#8e9bb5;margin-top:9px;font-size:14px}
+.section-title{color:#aab7d1;font-size:16px;margin:25px 2px 13px}
+.founder{border:1px solid #d7aa43;background:linear-gradient(135deg,#382a12,#171626);border-radius:17px;padding:19px;margin-bottom:24px;cursor:pointer}
+.founder h2{color:#f4ca69;margin:0 0 8px;font-size:21px}
+.founder p{color:#d5c49d;margin:0;font-size:13px}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.room{background:#111a2d;border:1px solid #25334e;border-radius:13px;padding:15px 12px;cursor:pointer;min-height:105px}
+.room.full{opacity:.55}
+.room h3{margin:0 0 10px;font-size:16px}
+.count{color:#a9bad8;font-size:13px}
+.bar{height:5px;background:#26344e;border-radius:10px;margin-top:11px;overflow:hidden}
+.bar span{display:block;height:100%;background:#4e9bff;width:0%}
+.full .bar span{background:#e16b6b}
+.status{text-align:center;color:#91a0bb;font-size:12px;margin:20px 0;min-height:18px}
+.overlay{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal{width:100%;max-width:410px;background:#121c30;border:1px solid #2a3a58;border-radius:18px;padding:22px;max-height:85vh;overflow-y:auto}
+.modal h2{margin:0 0 8px;font-size:21px}
+.modal p{color:#9eacc5;font-size:13px;line-height:1.7}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #344664;background:#0b1323;color:white;font-size:16px;margin:12px 0;outline:none}
+input:focus{border-color:#579cff}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#347fe0;color:white;font-size:15px;font-weight:bold;cursor:pointer;margin-top:8px}
+button:disabled{opacity:.5;cursor:wait}
+button.secondary{background:#29364d}
+.player-list{list-style:none;padding:0;margin:15px 0}
+.player-list li{background:#0b1425;border:1px solid #263650;border-radius:9px;padding:11px;margin:7px 0;color:#dce6f8;font-size:14px}
+.message{min-height:22px;font-size:13px;color:#f2c66d}
+@media(min-width:600px){.rooms{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
-
 <body>
 <main class="container">
-
 <header>
-<div class="logo">⚔ ROOM WARS</div>
-<h1>اختر <span>غرفتك</span></h1>
-<p class="subtitle">انضم إلى غرفتك وابدأ رحلة المنافسة والتحديات</p>
+<h1>ROOM WARS</h1>
+<div class="subtitle">اختر غرفتك وابدأ المنافسة</div>
 </header>
 
-<section class="founder">
-<div>
-<div><span class="crown">👑</span><h2>غرفة المؤسس</h2></div>
-<p>الغرفة المميزة في ROOM WARS</p>
-</div>
-<div class="founder-number">51</div>
+<div class="section-title">الغرفة المميزة</div>
+<section class="founder" id="founderRoom">
+<h2>👑 الغرفة 51 — غرفة المؤسس</h2>
+<p id="founderCount">جارٍ تحميل عدد اللاعبين...</p>
 </section>
 
-<div class="section-head">
-<h2>الغرف المتاحة</h2>
-<span>50 غرفة · 9 طلاب لكل غرفة</span>
-</div>
-
-<section class="rooms" id="rooms"></section>
-
-<footer>ROOM WARS · المنافسة تبدأ من غرفتك</footer>
-
+<div class="section-title">اختر إحدى الغرف</div>
+<section class="rooms" id="roomsGrid"></section>
+<div class="status" id="status">جارٍ الاتصال بقاعدة البيانات...</div>
 </main>
 
 <div class="overlay" id="overlay">
-<div class="dialog">
-<div class="dialog-number" id="roomNumber"></div>
-<h2 id="roomTitle"></h2>
-<p id="roomDescription"></p>
-<button onclick="closeDialog()">حسناً</button>
+<div class="modal">
+<h2 id="modalTitle">الغرفة</h2>
+<p id="modalInfo"></p>
+<ul class="player-list" id="playerList"></ul>
+
+<div id="registerArea">
+<p>اكتب اسم اللاعب للتسجيل في هذه الغرفة:</p>
+<input id="playerName" maxlength="50" placeholder="اسم اللاعب" autocomplete="name">
+<button id="registerBtn" onclick="registerPlayer()">تأكيد التسجيل</button>
+</div>
+
+<div class="message" id="message"></div>
+<button class="secondary" onclick="closeModal()">إغلاق</button>
 </div>
 </div>
 
 <script>
-const MAX_STUDENTS = 9;
-const roomCounts = Array(50).fill(0);
+const SUPABASE_URL="https://xsxkhzgvejdddrbuojri.supabase.co";
+const SUPABASE_KEY="sb_publishable_RZNLIymSOxBdSF1Xw-u8dA_qYDgZv-l";
 
-const roomsElement = document.getElementById("rooms");
-const overlay = document.getElementById("overlay");
+let rooms=[];
+let players=[];
+let selectedRoom=null;
+
+const headers={
+apikey:SUPABASE_KEY,
+Authorization:"Bearer "+SUPABASE_KEY,
+"Content-Type":"application/json"
+};
+
+async function loadData(){
+const status=document.getElementById("status");
+try{
+const [roomsResponse,playersResponse]=await Promise.all([
+fetch(`${SUPABASE_URL}/rest/v1/rooms?select=id,name,capacity&order=id`,{headers}),
+fetch(`${SUPABASE_URL}/rest/v1/students?select=id,room_id,student_name,created_at&order=created_at.asc`,{headers})
+]);
+
+if(!roomsResponse.ok)throw new Error("تعذر تحميل الغرف ("+roomsResponse.status+")");
+if(!playersResponse.ok)throw new Error("تعذر تحميل اللاعبين ("+playersResponse.status+")");
+
+rooms=await roomsResponse.json();
+players=await playersResponse.json();
+renderRooms();
+status.textContent="تم تحديث بيانات الغرف واللاعبين";
+}catch(error){
+status.textContent="مشكلة بالاتصال: "+error.message;
+}
+}
+
+function getRoomPlayers(roomId){
+return players.filter(p=>Number(p.room_id)===Number(roomId));
+}
 
 function renderRooms(){
-roomsElement.innerHTML = "";
+const founder=rooms.find(r=>Number(r.id)===51);
+const founderCount=founder?getRoomPlayers(51).length:0;
+document.getElementById("founderCount").textContent=`${founderCount} من 9 لاعبين مسجلين`;
 
-roomCounts.forEach((count,index)=>{
-const number = index + 1;
-const full = count >= MAX_STUDENTS;
+const grid=document.getElementById("roomsGrid");
+grid.innerHTML="";
 
-const button = document.createElement("button");
-button.className = "room" + (full ? " full" : "");
-button.disabled = full;
-
-const roomNumber = document.createElement("span");
-roomNumber.className = "room-number";
-roomNumber.textContent = String(number).padStart(2,"0");
-
-const roomInfo = document.createElement("span");
-roomInfo.className = "room-info";
-roomInfo.textContent = full
-? "مكتملة"
-: count + " / 9 طلاب";
-
-button.append(roomNumber,roomInfo);
-
-button.addEventListener("click",()=>{
-openRoom(number,count);
-});
-
-roomsElement.appendChild(button);
+rooms.filter(r=>Number(r.id)!==51).forEach(room=>{
+const count=getRoomPlayers(room.id).length;
+const full=count>=Number(room.capacity);
+const card=document.createElement("div");
+card.className="room"+(full?" full":"");
+card.innerHTML=`
+<h3>الغرفة ${room.id}</h3>
+<div class="count">${count} من ${room.capacity} لاعبين ${full?" • مكتملة":""}</div>
+<div class="bar"><span style="width:${Math.min(100,count/room.capacity*100)}%"></span></div>
+`;
+card.addEventListener("click",()=>openRoom(room.id));
+grid.appendChild(card);
 });
 }
 
-function openRoom(number,count){
-document.getElementById("roomNumber").textContent =
-String(number).padStart(2,"0");
+document.getElementById("founderRoom").addEventListener("click",()=>openRoom(51));
 
-document.getElementById("roomTitle").textContent =
-"الغرفة " + number;
+function openRoom(roomId){
+selectedRoom=Number(roomId);
+const room=rooms.find(r=>Number(r.id)===selectedRoom);
+if(!room)return;
 
-document.getElementById("roomDescription").textContent =
-"عدد الطلاب المسجلين: " + count +
-" من " + MAX_STUDENTS +
-". التسجيل الفعلي سنضيفه في الخطوات القادمة.";
+const list=getRoomPlayers(selectedRoom);
+const full=list.length>=Number(room.capacity);
 
-overlay.classList.add("open");
+document.getElementById("modalTitle").textContent=
+selectedRoom===51?"👑 غرفة المؤسس — 51":`الغرفة ${selectedRoom}`;
+document.getElementById("modalInfo").textContent=`${list.length} من ${room.capacity} لاعبين مسجلين`;
+
+const playerList=document.getElementById("playerList");
+playerList.innerHTML="";
+
+if(list.length===0){
+const li=document.createElement("li");
+li.textContent="لا يوجد لاعبون مسجلون حتى الآن.";
+playerList.appendChild(li);
+}else{
+list.forEach((player,index)=>{
+const li=document.createElement("li");
+li.textContent=`${index+1}. ${player.student_name}`;
+playerList.appendChild(li);
+});
 }
 
-function closeDialog(){
-overlay.classList.remove("open");
+document.getElementById("registerArea").style.display=full?"none":"block";
+document.getElementById("message").textContent=full?"هذه الغرفة مكتملة ولا تستقبل تسجيلات جديدة.":"";
+document.getElementById("playerName").value="";
+document.getElementById("overlay").style.display="flex";
 }
 
-overlay.addEventListener("click",event=>{
-if(event.target === overlay) closeDialog();
+function closeModal(){
+document.getElementById("overlay").style.display="none";
+selectedRoom=null;
+}
+
+async function registerPlayer(){
+const input=document.getElementById("playerName");
+const button=document.getElementById("registerBtn");
+const message=document.getElementById("message");
+const name=input.value.trim();
+
+if(name.length<2){
+message.textContent="اكتب اسم لاعب لا يقل عن حرفين.";
+return;
+}
+if(!selectedRoom)return;
+
+button.disabled=true;
+message.textContent="جارٍ تسجيل اللاعب...";
+
+try{
+const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/register_student`,{
+method:"POST",
+headers,
+body:JSON.stringify({
+p_room_id:selectedRoom,
+p_student_name:name
+})
 });
 
-renderRooms();
+if(!response.ok){
+const error=await response.json().catch(()=>({}));
+const details=JSON.stringify(error).toLowerCase();
+
+if(details.includes("duplicate")||details.includes("unique")){
+throw new Error("هذا الاسم مسجل مسبقاً في هذه الغرفة.");
+}
+if(details.includes("full")||details.includes("capacity")){
+throw new Error("اكتمل عدد لاعبي هذه الغرفة.");
+}
+throw new Error(error.message||error.details||"تعذر التسجيل. حاول مرة أخرى.");
+}
+
+message.textContent="تم التسجيل بنجاح!";
+await loadData();
+openRoom(selectedRoom);
+document.getElementById("message").textContent="تم تسجيلك بنجاح!";
+}catch(error){
+message.textContent=error.message;
+}finally{
+button.disabled=false;
+}
+}
+
+loadData();
+setInterval(loadData,15000);
 </script>
-
 </body>
 </html>
