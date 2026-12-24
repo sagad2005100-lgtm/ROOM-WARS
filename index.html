@@ -110,24 +110,25 @@ client.auth.onAuthStateChange((event,session)=>{currentSession=session;if(event=
 function updateAccountPanel(){
  const signed=!!currentSession;document.getElementById("signedOut").classList.toggle("hidden",signed);document.getElementById("signedIn").classList.toggle("hidden",!signed);
  if(signed){document.getElementById("accountEmail").textContent=currentSession.user.email||"";const mine=players.find(p=>p.user_id===currentSession.user.id);
- document.getElementById("accountStatus").textContent=mine?"أنت مسجل في الغرفة "+mine.room_id+". حساب واحد = غرفة واحدة.":"حسابك جاهز. اختر غرفة واحدة للانضمام إليها."}
-}
+ document.getElementById("accountStatus").textContent=mine?"أنت مسجل في الغرفة "+mine.room_id+". ⭐ مجموع نقاطك: "+(mine.points||0):"حسابك جاهز. اختر غرفة واحدة للانضمام إليها."}
 async function loadData(){
  const status=document.getElementById("status");
  try{
   const [rr,lr,pr]=await Promise.all([
    client.from("rooms").select("id,name,capacity").order("id"),
    client.from("students").select("id,room_id,student_name,created_at").order("created_at"),
-   currentSession?client.from("players").select("room_id,player_name,created_at,user_id"):client.from("players").select("room_id,player_name,created_at")
-  ]);
+   currentSession?client.from("players").select("room_id,player_name,created_at,user_id,points"):client.from("players").select("room_id,player_name,created_at,points")
   if(rr.error)throw rr.error;if(lr.error)throw lr.error;if(pr.error)throw pr.error;
   rooms=rr.data||[];legacyPlayers=lr.data||[];players=pr.data||[];renderRooms();updateAccountPanel();status.textContent="تم تحديث بيانات الغرف واللاعبين";
  }catch(error){status.textContent="مشكلة بالاتصال: "+friendlyError(error)}
 }
-function getRoomPlayers(id){
- return legacyPlayers.filter(p=>+p.room_id===+id).map(p=>({player_name:p.student_name}))
- .concat(players.filter(p=>+p.room_id===+id).map(p=>({player_name:p.player_name})));
-}
+ function getRoomPlayers(id){
+ return legacyPlayers.filter(p=>+p.room_id===+id)
+ .map(p=>({player_name:p.student_name,points:0}))
+ .concat(players.filter(p=>+p.room_id===+id)
+ .map(p=>({player_name:p.player_name,points:p.points||0})))
+ .sort((a,b)=>b.points-a.points);
+ }
 function getMyPlayer(){return currentSession?players.find(p=>p.user_id===currentSession.user.id)||null:null}
 function renderRooms(){
  const founder=rooms.find(r=>+r.id===51);document.getElementById("founderCount").textContent=(founder?getRoomPlayers(51).length:0)+" من 9 لاعبين مسجلين";
@@ -147,8 +148,7 @@ function openRoom(id){
  document.getElementById("modalTitle").textContent=selectedRoom===51?"👑 غرفة المؤسس — 51":"الغرفة "+selectedRoom;
  document.getElementById("modalInfo").textContent=list.length+" من "+room.capacity+" لاعبين مسجلين";
  const ul=document.getElementById("playerList");ul.innerHTML="";
- if(!list.length){const li=document.createElement("li");li.textContent="لا يوجد لاعبون مسجلون حتى الآن.";ul.appendChild(li)}
- else list.forEach((p,i)=>{const li=document.createElement("li");li.textContent=(i+1)+". "+p.player_name;ul.appendChild(li)});
+ if(!list.length){const li=document.createElement("li");li.textContent="لا يوجد لاعبون مسجلون حتى الآن.";ul.appendChild(li)}else list.forEach((p,i)=>{const li=document.createElement("li");li.textContent=(i+1)+". "+p.player_name+" — ⭐ "+p.points+" نقطة";ul.appendChild(li)});
  const area=document.getElementById("joinArea"),hint=document.getElementById("joinHint"),msg=document.getElementById("message");
  document.getElementById("joinName").value=currentSession?.user?.user_metadata?.player_name||"";
  area.classList.remove("hidden");
