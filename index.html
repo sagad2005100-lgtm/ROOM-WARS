@@ -6,170 +6,524 @@
 <meta name="theme-color" content="#080d1b">
 <title>ROOM WARS</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:18px 14px 40px;background:#080d1b;color:#fff;font-family:Tahoma,Arial,sans-serif}
-.container{max-width:850px;margin:auto}header{text-align:center;margin:18px 0 22px}h1{margin:0;font-size:34px;letter-spacing:2px;color:#e8edf9}
-.subtitle{color:#8e9bb5;margin-top:9px;font-size:14px}.auth-card{background:#111a2d;border:1px solid #293a58;border-radius:16px;padding:17px;margin-bottom:24px}
-.auth-card h2{font-size:17px;margin:0 0 12px}.auth-row{display:flex;gap:8px}.auth-row button{flex:1}
-.section-title{color:#aab7d1;font-size:16px;margin:25px 2px 13px}.founder{border:1px solid #d7aa43;background:linear-gradient(135deg,#382a12,#171626);border-radius:17px;padding:19px;margin-bottom:24px;cursor:pointer}
-.founder h2{color:#f4ca69;margin:0 0 8px;font-size:21px}.founder p{color:#d5c49d;margin:0;font-size:13px}
-.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.room{background:#111a2d;border:1px solid #25334e;border-radius:13px;padding:15px 12px;cursor:pointer;min-height:105px}
-.room.full{opacity:.55}.room h3{margin:0 0 10px;font-size:16px}.count{color:#a9bad8;font-size:13px}.bar{height:5px;background:#26344e;border-radius:10px;margin-top:11px;overflow:hidden}
-.bar span{display:block;height:100%;background:#4e9bff;width:0%}.full .bar span{background:#e16b6b}
-.status{text-align:center;color:#91a0bb;font-size:12px;margin:20px 0;min-height:18px}.overlay{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:18px}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 14px 40px;background:#080d1b;color:#fff;font-family:Tahoma,Arial,sans-serif}
+.container{max-width:850px;margin:auto}
+header{text-align:center;margin:18px 0 22px}
+h1{margin:0;font-size:34px;letter-spacing:2px;color:#e8edf9}
+.subtitle{color:#8e9bb5;margin-top:9px;font-size:14px}
+.auth-card{background:#111a2d;border:1px solid #293a58;border-radius:16px;padding:17px;margin-bottom:24px}
+.auth-card h2{font-size:17px;margin:0 0 12px}
+.auth-row{display:flex;gap:8px}
+.auth-row button{flex:1}
+.section-title{color:#aab7d1;font-size:16px;margin:25px 2px 13px}
+.founder{border:1px solid #d7aa43;background:linear-gradient(135deg,#382a12,#171626);border-radius:17px;padding:19px;margin-bottom:24px;cursor:pointer}
+.founder h2{color:#f4ca69;margin:0 0 8px;font-size:21px}
+.founder p{color:#d5c49d;margin:0;font-size:13px}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.room{background:#111a2d;border:1px solid #25334e;border-radius:13px;padding:15px 12px;cursor:pointer;min-height:105px}
+.room.full{opacity:.55}
+.room h3{margin:0 0 10px;font-size:16px}
+.count{color:#a9bad8;font-size:13px}
+.bar{height:5px;background:#26344e;border-radius:10px;margin-top:11px;overflow:hidden}
+.bar span{display:block;height:100%;background:#4e9bff;width:0%}
+.full .bar span{background:#e16b6b}
+.status{text-align:center;color:#91a0bb;font-size:12px;margin:20px 0;min-height:18px}
+.overlay{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:18px}
 .modal{width:100%;max-width:410px;background:#121c30;border:1px solid #2a3a58;border-radius:18px;padding:22px;max-height:88vh;overflow-y:auto}
-.modal h2{margin:0 0 8px;font-size:21px}.modal p{color:#9eacc5;font-size:13px;line-height:1.7}
+.modal h2{margin:0 0 8px;font-size:21px}
+.modal p{color:#9eacc5;font-size:13px;line-height:1.7}
 input{width:100%;padding:13px;border-radius:10px;border:1px solid #344664;background:#0b1323;color:white;font-size:15px;margin:7px 0 12px;outline:none}
-input:focus{border-color:#579cff}button{width:100%;padding:13px;border:0;border-radius:10px;background:#347fe0;color:white;font-size:14px;font-weight:bold;cursor:pointer;margin-top:8px}
-button:disabled{opacity:.5;cursor:wait}button.secondary{background:#29364d}button.link{background:transparent;color:#91bfff;padding:8px}
-.player-list{list-style:none;padding:0;margin:15px 0}.player-list li{background:#0b1425;border:1px solid #263650;border-radius:9px;padding:11px;margin:7px 0;color:#dce6f8;font-size:14px}
-.message{min-height:22px;font-size:13px;color:#f2c66d;line-height:1.7;margin-top:8px}.muted{color:#91a0bb;font-size:12px;line-height:1.7}
-.account-email{color:#9fc5ff;font-size:13px;direction:ltr;text-align:right;overflow-wrap:anywhere}.hidden{display:none!important}
+input:focus{border-color:#579cff}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#347fe0;color:white;font-size:14px;font-weight:bold;cursor:pointer;margin-top:8px}
+button:disabled{opacity:.5;cursor:wait}
+button.secondary{background:#29364d}
+button.link{background:transparent;color:#91bfff;padding:8px}
+.player-list{list-style:none;padding:0;margin:15px 0}
+.player-list li{background:#0b1425;border:1px solid #263650;border-radius:9px;padding:11px;margin:7px 0;color:#dce6f8;font-size:14px}
+.message{min-height:22px;font-size:13px;color:#f2c66d;line-height:1.7;margin-top:8px}
+.muted{color:#91a0bb;font-size:12px;line-height:1.7}
+.account-email{color:#9fc5ff;font-size:13px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.hidden{display:none!important}
 @media(min-width:600px){.rooms{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <main class="container">
-<header><h1>ROOM WARS</h1><div class="subtitle">اختر غرفتك وابدأ المنافسة</div></header>
-<section class="auth-card" id="authCard">
+
+<header>
+<h1>ROOM WARS</h1>
+<div class="subtitle">اختر غرفتك وابدأ المنافسة</div>
+</header>
+
+<section class="auth-card">
 <div id="signedOut">
 <h2 id="authTitle">إنشاء حساب لاعب</h2>
-<div id="nameWrap"><input id="authName" maxlength="50" placeholder="اسم اللاعب" autocomplete="name"></div>
-<div id="emailWrap"><input id="authEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email"></div>
+
+<div id="nameWrap">
+<input id="authName" maxlength="50" placeholder="اسم اللاعب" autocomplete="name">
+</div>
+
+<div id="emailWrap">
+<input id="authEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+</div>
+
 <input id="authPassword" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="new-password">
+
 <button id="authSubmit" onclick="submitAuth()">إنشاء الحساب</button>
-<div class="auth-row"><button class="secondary" onclick="setAuthMode('login')">تسجيل الدخول</button><button class="secondary" onclick="setAuthMode('signup')">حساب جديد</button></div>
+
+<div class="auth-row">
+<button class="secondary" onclick="setAuthMode('login')">تسجيل الدخول</button>
+<button class="secondary" onclick="setAuthMode('signup')">حساب جديد</button>
+</div>
+
 <button class="link" onclick="setAuthMode('reset')">نسيت كلمة المرور؟</button>
 <div class="message" id="authMessage"></div>
 <p class="muted">التسجيل بالبريد الإلكتروني فقط. قد تحتاج إلى تأكيد بريدك قبل تسجيل الدخول.</p>
 </div>
-<div id="signedIn" class="hidden"><h2>حساب اللاعب</h2><div class="account-email" id="accountEmail"></div><p class="muted" id="accountStatus">أنت مسجل الدخول.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div>
+
+<div id="signedIn" class="hidden">
+<h2>حساب اللاعب</h2>
+<div class="account-email" id="accountEmail"></div>
+<p class="muted" id="accountStatus">أنت مسجل الدخول.</p>
+<button class="secondary" onclick="signOut()">تسجيل الخروج</button>
+</div>
 </section>
+
 <div class="section-title">الغرفة المميزة</div>
-<section class="founder" id="founderRoom"><h2>👑 الغرفة 51 — غرفة المؤسس</h2><p id="founderCount">جارٍ تحميل عدد اللاعبين...</p></section>
+<section class="founder" id="founderRoom">
+<h2>👑 الغرفة 51 — غرفة المؤسس</h2>
+<p id="founderCount">0 من 9 لاعبين مسجلين</p>
+</section>
+
 <div class="section-title">اختر إحدى الغرف</div>
-<section class="rooms" id="roomsGrid"></section><div class="status" id="status">جارٍ الاتصال بقاعدة البيانات...</div>
+<section class="rooms" id="roomsGrid"></section>
+<div class="status" id="status">جارٍ الاتصال...</div>
+
 </main>
-<div class="overlay" id="overlay"><div class="modal">
-<h2 id="modalTitle">الغرفة</h2><p id="modalInfo"></p><ul class="player-list" id="playerList"></ul>
-<div id="joinArea"><p id="joinHint">أدخل اسم اللاعب للانضمام إلى هذه الغرفة:</p><input id="joinName" maxlength="50" placeholder="اسم اللاعب" autocomplete="name"><button id="joinBtn" onclick="joinSelectedRoom()">انضم إلى الغرفة</button></div>
-<div class="message" id="message"></div><button class="secondary" onclick="closeModal()">إغلاق</button>
-</div></div>
+
+<div class="overlay" id="overlay">
+<div class="modal">
+<h2 id="modalTitle">الغرفة</h2>
+<p id="modalInfo"></p>
+<ul class="player-list" id="playerList"></ul>
+
+<div id="joinArea">
+<p id="joinHint">أدخل اسم اللاعب للانضمام إلى هذه الغرفة:</p>
+<input id="joinName" maxlength="50" placeholder="اسم اللاعب" autocomplete="name">
+<button id="joinBtn" onclick="joinSelectedRoom()">انضم إلى الغرفة</button>
+</div>
+
+<div class="message" id="message"></div>
+<button class="secondary" onclick="closeModal()">إغلاق</button>
+</div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://xsxkhzgvejdddrbuojri.supabase.co";
 const SUPABASE_KEY="sb_publishable_RZNLIymSOxBdSF1Xw-u8dA_qYDgZv-l";
+
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let rooms=[],legacyPlayers=[],players=[],selectedRoom=null,currentSession=null,authMode="signup";
+
+const rooms=Array.from({length:51},(_,i)=>({
+ id:i+1,
+ name:"الغرفة "+(i+1),
+ capacity:9
+}));
+
+let legacyPlayers=[];
+let players=[];
+let selectedRoom=null;
+let currentSession=null;
+let authMode="signup";
+let loading=false;
 
 function setAuthMode(mode){
- authMode=mode;const signup=mode==="signup",reset=mode==="reset",newPassword=mode==="newpassword";
- document.getElementById("authTitle").textContent=newPassword?"تعيين كلمة مرور جديدة":reset?"استعادة كلمة المرور":signup?"إنشاء حساب لاعب":"تسجيل دخول اللاعب";
+ authMode=mode;
+
+ const signup=mode==="signup";
+ const reset=mode==="reset";
+ const newPassword=mode==="newpassword";
+
+ document.getElementById("authTitle").textContent=
+ newPassword?"تعيين كلمة مرور جديدة":
+ reset?"استعادة كلمة المرور":
+ signup?"إنشاء حساب لاعب":"تسجيل دخول اللاعب";
+
  document.getElementById("nameWrap").classList.toggle("hidden",!signup);
  document.getElementById("emailWrap").classList.toggle("hidden",newPassword);
  document.getElementById("authPassword").classList.toggle("hidden",reset);
- document.getElementById("authPassword").placeholder=newPassword?"كلمة المرور الجديدة (8 أحرف على الأقل)":"كلمة المرور (8 أحرف على الأقل)";
- document.getElementById("authSubmit").textContent=newPassword?"حفظ كلمة المرور":reset?"إرسال رابط الاستعادة":signup?"إنشاء الحساب":"تسجيل الدخول";
+
+ document.getElementById("authPassword").placeholder=
+ newPassword?"كلمة المرور الجديدة":
+ "كلمة المرور (8 أحرف على الأقل)";
+
+ document.getElementById("authSubmit").textContent=
+ newPassword?"حفظ كلمة المرور":
+ reset?"إرسال رابط الاستعادة":
+ signup?"إنشاء الحساب":"تسجيل الدخول";
+
  document.getElementById("authMessage").textContent="";
- document.getElementById("authPassword").autocomplete=signup?"new-password":"current-password";
 }
+
 async function submitAuth(){
- const button=document.getElementById("authSubmit"),message=document.getElementById("authMessage");
- const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value,name=document.getElementById("authName").value.trim();
- if(!email){message.textContent="اكتب بريدك الإلكتروني.";return}
- if(authMode==="signup"&&name.length<2){message.textContent="اكتب اسم لاعب من حرفين على الأقل.";return}
- if(authMode!=="reset"&&password.length<8){message.textContent="كلمة المرور يجب أن تكون 8 أحرف على الأقل.";return}
- button.disabled=true;message.textContent="جارٍ تنفيذ الطلب...";
+ const button=document.getElementById("authSubmit");
+ const message=document.getElementById("authMessage");
+
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const name=document.getElementById("authName").value.trim();
+
+ if(!email){
+  message.textContent="اكتب بريدك الإلكتروني.";
+  return;
+ }
+
+ if(authMode==="signup"&&name.length<2){
+  message.textContent="اكتب اسم لاعب من حرفين على الأقل.";
+  return;
+ }
+
+ if(authMode!=="reset"&&password.length<8){
+  message.textContent="كلمة المرور يجب أن تكون 8 أحرف على الأقل.";
+  return;
+ }
+
+ button.disabled=true;
+ message.textContent="جارٍ تنفيذ الطلب...";
+
  try{
   if(authMode==="signup"){
-   const {data,error}=await client.auth.signUp({email,password,options:{data:{player_name:name},emailRedirectTo:window.location.href.split("#")[0]}});
+   const {data,error}=await client.auth.signUp({
+    email,
+    password,
+    options:{
+     data:{player_name:name},
+     emailRedirectTo:window.location.href.split("#")[0]
+    }
+   });
+
    if(error)throw error;
-   message.textContent=!data.session?"تم إنشاء الحساب. افتح رسالة التأكيد التي وصلتك إلى بريدك، ثم ارجع وسجّل الدخول.":"تم إنشاء الحساب وتسجيل الدخول.";
+
+   message.textContent=!data.session?
+   "تم إنشاء الحساب. افتح رسالة التأكيد التي وصلتك إلى بريدك، ثم ارجع وسجّل الدخول.":
+   "تم إنشاء الحساب وتسجيل الدخول.";
+
   }else if(authMode==="login"){
-   const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;message.textContent="تم تسجيل الدخول بنجاح.";
+   const {error}=await client.auth.signInWithPassword({
+    email,
+    password
+   });
+
+   if(error)throw error;
+   message.textContent="تم تسجيل الدخول بنجاح.";
+
   }else if(authMode==="newpassword"){
-   const {error}=await client.auth.updateUser({password});if(error)throw error;message.textContent="تم تحديث كلمة المرور بنجاح.";
+   const {error}=await client.auth.updateUser({password});
+   if(error)throw error;
+   message.textContent="تم تحديث كلمة المرور بنجاح.";
+
   }else{
-   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.href.split("#")[0]});if(error)throw error;message.textContent="إذا كان البريد مسجلاً، سيصلك رابط استعادة كلمة المرور.";
+   const {error}=await client.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.href.split("#")[0]
+   });
+
+   if(error)throw error;
+   message.textContent="إذا كان البريد مسجلاً، سيصلك رابط استعادة كلمة المرور.";
   }
- }catch(error){message.textContent=friendlyError(error)}finally{button.disabled=false}
+
+ }catch(error){
+  message.textContent=friendlyError(error);
+ }finally{
+  button.disabled=false;
+ }
 }
+
 function friendlyError(error){
  const msg=String(error&&(error.message||error)||"");
- if(/invalid login credentials/i.test(msg))return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
- if(/email not confirmed/i.test(msg))return "أكد بريدك الإلكتروني أولاً من الرسالة التي وصلتك.";
- if(/user already registered/i.test(msg))return "هذا البريد لديه حساب بالفعل. سجّل الدخول بدلاً من إنشاء حساب جديد.";
- if(/password should be at least/i.test(msg))return "كلمة المرور قصيرة؛ استخدم 8 أحرف على الأقل.";
- if(/rate limit/i.test(msg))return "طلبات كثيرة خلال وقت قصير. انتظر قليلاً ثم حاول.";
- if(/duplicate key|unique constraint/i.test(msg))return "هذا الحساب مسجل في غرفة بالفعل، ولا يمكنه الانضمام إلى غرفة ثانية.";
- if(/room is full/i.test(msg))return "اكتمل عدد لاعبي هذه الغرفة.";
- if(/sign in before joining/i.test(msg))return "سجّل الدخول أولاً حتى تنضم إلى غرفة.";
- return msg||"حدث خطأ غير متوقع. حاول مرة أخرى.";
+
+ if(/invalid login credentials/i.test(msg))
+  return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+
+ if(/email not confirmed/i.test(msg))
+  return "أكد بريدك الإلكتروني أولاً من الرسالة التي وصلتك.";
+
+ if(/user already registered/i.test(msg))
+  return "هذا البريد لديه حساب بالفعل. سجّل الدخول.";
+
+ if(/password should be at least/i.test(msg))
+  return "كلمة المرور يجب أن تكون 8 أحرف على الأقل.";
+
+ if(/rate limit/i.test(msg))
+  return "طلبات كثيرة خلال وقت قصير. انتظر قليلاً ثم حاول.";
+
+ if(/duplicate key|unique constraint/i.test(msg))
+  return "هذا الحساب مسجل في غرفة بالفعل.";
+
+ if(/room is full/i.test(msg))
+  return "اكتمل عدد لاعبي هذه الغرفة.";
+
+ if(/sign in before joining/i.test(msg))
+  return "سجّل الدخول أولاً حتى تنضم إلى غرفة.";
+
+ return msg||"حدث خطأ غير متوقع.";
 }
-async function signOut(){const {error}=await client.auth.signOut();if(error)document.getElementById("status").textContent=friendlyError(error)}
-client.auth.onAuthStateChange((event,session)=>{currentSession=session;if(event==="PASSWORD_RECOVERY"){document.getElementById("signedOut").classList.remove("hidden");document.getElementById("signedIn").classList.add("hidden");setAuthMode("newpassword")}else{updateAccountPanel()}setTimeout(loadData,0)});
-function updateAccountPanel(){
- const signed=!!currentSession;document.getElementById("signedOut").classList.toggle("hidden",signed);document.getElementById("signedIn").classList.toggle("hidden",!signed);
- if(signed){document.getElementById("accountEmail").textContent=currentSession.user.email||"";const mine=players.find(p=>p.user_id===currentSession.user.id);
- document.getElementById("accountStatus").textContent=mine?"أنت مسجل في الغرفة "+mine.room_id+". ⭐ مجموع نقاطك: "+(mine.points||0):"حسابك جاهز. اختر غرفة واحدة للانضمام إليها."}
-async function loadData(){
- const status=document.getElementById("status");
- try{
-  const [rr,lr,pr]=await Promise.all([
-   client.from("rooms").select("id,name,capacity").order("id"),
-   client.from("students").select("id,room_id,student_name,created_at").order("created_at"),
-   currentSession?client.from("players").select("room_id,player_name,created_at,user_id,points"):client.from("players").select("room_id,player_name,created_at,points")
-  if(rr.error)throw rr.error;if(lr.error)throw lr.error;if(pr.error)throw pr.error;
-  rooms=rr.data||[];legacyPlayers=lr.data||[];players=pr.data||[];renderRooms();updateAccountPanel();status.textContent="تم تحديث بيانات الغرف واللاعبين";
- }catch(error){status.textContent="مشكلة بالاتصال: "+friendlyError(error)}
-}
- function getRoomPlayers(id){
- return legacyPlayers.filter(p=>+p.room_id===+id)
- .map(p=>({player_name:p.student_name,points:0}))
- .concat(players.filter(p=>+p.room_id===+id)
- .map(p=>({player_name:p.player_name,points:p.points||0})))
- .sort((a,b)=>b.points-a.points);
+
+async function signOut(){
+ const {error}=await client.auth.signOut();
+
+ if(error){
+  document.getElementById("status").textContent=friendlyError(error);
  }
-function getMyPlayer(){return currentSession?players.find(p=>p.user_id===currentSession.user.id)||null:null}
+}
+
+function updateAccountPanel(){
+ const signed=!!currentSession;
+
+ document.getElementById("signedOut").classList.toggle("hidden",signed);
+ document.getElementById("signedIn").classList.toggle("hidden",!signed);
+
+ if(signed){
+  document.getElementById("accountEmail").textContent=
+  currentSession.user.email||"";
+
+  const mine=getMyPlayer();
+
+  document.getElementById("accountStatus").textContent=mine?
+  "أنت مسجل في الغرفة "+mine.room_id+". ⭐ مجموع نقاطك: "+(mine.points||0):
+  "حسابك جاهز. اختر غرفة واحدة للانضمام إليها.";
+ }
+}
+
+client.auth.onAuthStateChange((event,session)=>{
+ currentSession=session;
+
+ if(event==="PASSWORD_RECOVERY"){
+  document.getElementById("signedOut").classList.remove("hidden");
+  document.getElementById("signedIn").classList.add("hidden");
+  setAuthMode("newpassword");
+ }else{
+  updateAccountPanel();
+ }
+
+ setTimeout(loadData,0);
+});
+
+async function loadData(){
+ if(loading)return;
+ loading=true;
+
+ const status=document.getElementById("status");
+
+ try{
+  const [lr,pr]=await Promise.all([
+   client.from("students")
+    .select("id,room_id,student_name,created_at")
+    .order("created_at"),
+
+   currentSession?
+   client.from("players")
+    .select("room_id,player_name,created_at,user_id,points"):
+   client.from("players")
+    .select("room_id,player_name,created_at,points")
+  ]);
+
+  if(lr.error)throw lr.error;
+  if(pr.error)throw pr.error;
+
+  legacyPlayers=lr.data||[];
+  players=pr.data||[];
+
+  renderRooms();
+  updateAccountPanel();
+
+  status.textContent="تم تحديث بيانات الغرف واللاعبين";
+
+ }catch(error){
+  status.textContent="مشكلة بالاتصال: "+friendlyError(error);
+ }finally{
+  loading=false;
+ }
+}
+
+function getRoomPlayers(id){
+ return legacyPlayers
+  .filter(p=>Number(p.room_id)===Number(id))
+  .map(p=>({
+   player_name:p.student_name,
+   points:0
+  }))
+  .concat(
+   players
+    .filter(p=>Number(p.room_id)===Number(id))
+    .map(p=>({
+     player_name:p.player_name,
+     points:p.points||0
+    }))
+  )
+  .sort((a,b)=>b.points-a.points);
+}
+
+function getMyPlayer(){
+ if(!currentSession)return null;
+
+ return players.find(p=>
+  p.user_id===currentSession.user.id
+ )||null;
+}
+
 function renderRooms(){
- const founder=rooms.find(r=>+r.id===51);document.getElementById("founderCount").textContent=(founder?getRoomPlayers(51).length:0)+" من 9 لاعبين مسجلين";
- const grid=document.getElementById("roomsGrid");grid.innerHTML="";
- rooms.filter(r=>+r.id!==51).forEach(room=>{
-  const count=getRoomPlayers(room.id).length,full=count>=+room.capacity,card=document.createElement("div");
-  card.className="room"+(full?" full":"");const h=document.createElement("h3");h.textContent="الغرفة "+room.id;
-  const c=document.createElement("div");c.className="count";c.textContent=count+" من "+room.capacity+" لاعبين"+(full?" • مكتملة":"");
-  const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("span");fill.style.width=Math.min(100,count/+room.capacity*100)+"%";bar.appendChild(fill);
-  card.append(h,c,bar);card.addEventListener("click",()=>openRoom(room.id));grid.appendChild(card);
+ document.getElementById("founderCount").textContent=
+ getRoomPlayers(51).length+" من 9 لاعبين مسجلين";
+
+ const grid=document.getElementById("roomsGrid");
+ grid.innerHTML="";
+
+ rooms.filter(r=>r.id!==51).forEach(room=>{
+  const count=getRoomPlayers(room.id).length;
+  const full=count>=room.capacity;
+
+  const card=document.createElement("div");
+  card.className="room"+(full?" full":"");
+
+  const title=document.createElement("h3");
+  title.textContent="الغرفة "+room.id;
+
+  const counter=document.createElement("div");
+  counter.className="count";
+  counter.textContent=count+" من 9 لاعبين"+(full?" • مكتملة":"");
+
+  const bar=document.createElement("div");
+  bar.className="bar";
+
+  const fill=document.createElement("span");
+  fill.style.width=Math.min(100,count/9*100)+"%";
+
+  bar.appendChild(fill);
+  card.append(title,counter,bar);
+
+  card.addEventListener("click",()=>openRoom(room.id));
+  grid.appendChild(card);
  });
 }
-document.getElementById("founderRoom").addEventListener("click",()=>openRoom(51));
+
+document.getElementById("founderRoom").addEventListener("click",()=>{
+ openRoom(51);
+});
+
 function openRoom(id){
- selectedRoom=+id;const room=rooms.find(r=>+r.id===selectedRoom);if(!room)return;
- const list=getRoomPlayers(selectedRoom),mine=getMyPlayer();
- document.getElementById("modalTitle").textContent=selectedRoom===51?"👑 غرفة المؤسس — 51":"الغرفة "+selectedRoom;
- document.getElementById("modalInfo").textContent=list.length+" من "+room.capacity+" لاعبين مسجلين";
- const ul=document.getElementById("playerList");ul.innerHTML="";
- if(!list.length){const li=document.createElement("li");li.textContent="لا يوجد لاعبون مسجلون حتى الآن.";ul.appendChild(li)}else list.forEach((p,i)=>{const li=document.createElement("li");li.textContent=(i+1)+". "+p.player_name+" — ⭐ "+p.points+" نقطة";ul.appendChild(li)});
- const area=document.getElementById("joinArea"),hint=document.getElementById("joinHint"),msg=document.getElementById("message");
- document.getElementById("joinName").value=currentSession?.user?.user_metadata?.player_name||"";
+ selectedRoom=Number(id);
+
+ const room=rooms.find(r=>r.id===selectedRoom);
+ if(!room)return;
+
+ const list=getRoomPlayers(selectedRoom);
+ const mine=getMyPlayer();
+
+ document.getElementById("modalTitle").textContent=
+ selectedRoom===51?
+ "👑 غرفة المؤسس — 51":
+ "الغرفة "+selectedRoom;
+
+ document.getElementById("modalInfo").textContent=
+ list.length+" من 9 لاعبين مسجلين";
+
+ const ul=document.getElementById("playerList");
+ ul.innerHTML="";
+
+ if(!list.length){
+  const li=document.createElement("li");
+  li.textContent="لا يوجد لاعبون مسجلون حتى الآن.";
+  ul.appendChild(li);
+ }else{
+  list.forEach((p,i)=>{
+   const li=document.createElement("li");
+   li.textContent=
+   (i+1)+". "+p.player_name+" — ⭐ "+p.points+" نقطة";
+   ul.appendChild(li);
+  });
+ }
+
+ const area=document.getElementById("joinArea");
+ const msg=document.getElementById("message");
+
+ document.getElementById("joinName").value=
+ currentSession?.user?.user_metadata?.player_name||"";
+
  area.classList.remove("hidden");
- if(!currentSession){area.classList.add("hidden");msg.textContent="تقدر تشوف الغرف، لكن التسجيل يتطلب حساباً."}
- else if(mine){area.classList.add("hidden");msg.textContent="هذا الحساب مسجل مسبقاً في الغرفة "+mine.room_id+". لا يمكنه التسجيل في غرفة ثانية."}
- else if(list.length>=+room.capacity){area.classList.add("hidden");msg.textContent="هذه الغرفة مكتملة ولا تستقبل تسجيلات جديدة."}
- else{hint.textContent="أدخل اسم اللاعب للانضمام إلى هذه الغرفة:";msg.textContent=""}
- document.getElementById("joinBtn").disabled=false;document.getElementById("overlay").style.display="flex";
+
+ if(!currentSession){
+  area.classList.add("hidden");
+  msg.textContent="سجّل الدخول أولاً حتى تنضم إلى غرفة.";
+ }else if(mine){
+  area.classList.add("hidden");
+  msg.textContent=
+  "هذا الحساب مسجل مسبقاً في الغرفة "+mine.room_id+
+  ". لا يمكنه التسجيل في غرفة ثانية.";
+ }else if(list.length>=room.capacity){
+  area.classList.add("hidden");
+  msg.textContent="هذه الغرفة مكتملة ولا تستقبل تسجيلات جديدة.";
+ }else{
+  msg.textContent="";
+ }
+
+ document.getElementById("joinBtn").disabled=false;
+ document.getElementById("overlay").style.display="flex";
 }
-function closeModal(){document.getElementById("overlay").style.display="none";selectedRoom=null}
+
+function closeModal(){
+ document.getElementById("overlay").style.display="none";
+ selectedRoom=null;
+}
+
 async function joinSelectedRoom(){
- if(!currentSession||!selectedRoom){document.getElementById("message").textContent="سجّل الدخول أولاً.";return}
- const name=document.getElementById("joinName").value.trim(),button=document.getElementById("joinBtn"),message=document.getElementById("message");
- if(name.length<2){message.textContent="اكتب اسم لاعب لا يقل عن حرفين.";return}
- button.disabled=true;message.textContent="جارٍ تسجيل حسابك في الغرفة...";
+ if(!currentSession||!selectedRoom){
+  document.getElementById("message").textContent="سجّل الدخول أولاً.";
+  return;
+ }
+
+ const name=document.getElementById("joinName").value.trim();
+ const button=document.getElementById("joinBtn");
+ const message=document.getElementById("message");
+
+ if(name.length<2){
+  message.textContent="اكتب اسم لاعب لا يقل عن حرفين.";
+  return;
+ }
+
+ button.disabled=true;
+ message.textContent="جارٍ تسجيل حسابك في الغرفة...";
+
  try{
-  const {error}=await client.rpc("join_room",{p_room_id:selectedRoom,p_player_name:name});if(error)throw error;
-  await loadData();openRoom(selectedRoom);document.getElementById("message").textContent="تم انضمام حسابك بنجاح. هذه الغرفة مرتبطة بحسابك.";
- }catch(error){message.textContent=friendlyError(error)}finally{button.disabled=false}
+  const {error}=await client.rpc("join_room",{
+   p_room_id:selectedRoom,
+   p_player_name:name
+  });
+
+  if(error)throw error;
+
+  await loadData();
+  openRoom(selectedRoom);
+
+  document.getElementById("message").textContent=
+  "تم انضمام حسابك بنجاح.";
+
+ }catch(error){
+  message.textContent=friendlyError(error);
+ }finally{
+  button.disabled=false;
+ }
 }
-setAuthMode("signup");loadData();setInterval(loadData,15000);
+
+setAuthMode("signup");
+createInitialRooms();
+loadData();
+setInterval(loadData,15000);
+
+function createInitialRooms(){
+ renderRooms();
+}
 </script>
 </body>
 </html>
