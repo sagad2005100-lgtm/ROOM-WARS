@@ -1,0 +1,58 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 14px 45px;background:#080d1b;color:#fff;font-family:Tahoma,Arial,sans-serif}
+.container{max-width:920px;margin:auto}
+header{text-align:center;margin:18px 0 22px}
+h1{margin:0;font-size:34px;letter-spacing:2px;color:#e8edf9}
+.subtitle{color:#8e9bb5;margin-top:9px;font-size:14px}
+.auth-card,.panel{background:#111a2d;border:1px solid #293a58;border-radius:16px;padding:17px;margin-bottom:18px}
+.auth-card h2,.panel h2{font-size:18px;margin:0 0 12px}
+.auth-row{display:flex;gap:8px}
+.auth-row button{flex:1}
+.section-title{color:#aab7d1;font-size:16px;margin:25px 2px 13px}
+.founder{border:1px solid #d7aa43;background:linear-gradient(135deg,#382a12,#171626);border-radius:17px;padding:19px;margin-bottom:24px;cursor:pointer}
+.founder h2{color:#f4ca69;margin:0 0 8px;font-size:21px}
+.founder p{color:#d5c49d;margin:0;font-size:13px;line-height:1.8}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.room{background:#111a2d;border:1px solid #25334e;border-radius:13px;padding:15px 12px;cursor:pointer;min-height:125px}
+.room.full{opacity:.6}
+.room h3{margin:0 0 8px;font-size:16px}
+.count,.team-points{color:#a9bad8;font-size:12px;line-height:1.8}
+.team-points{color:#f2c66d}
+.bar{height:5px;background:#26344e;border-radius:10px;margin-top:9px;overflow:hidden}
+.bar span{display:block;height:100%;background:#4e9bff;width:0%}
+.full .bar span{background:#e16b6b}
+.status{text-align:center;color:#91a0bb;font-size:12px;margin:20px 0;min-height:18px;line-height:1.7}
+.overlay{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal{width:100%;max-width:460px;background:#121c30;border:1px solid #2a3a58;border-radius:18px;padding:22px;max-height:90vh;overflow-y:auto}
+.modal h2{margin:0 0 8px;font-size:21px}
+.modal p{color:#9eacc5;font-size:13px;line-height:1.7}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #344664;background:#0b1323;color:white;font-size:15px;margin:7px 0 12px;outline:none}
+input:focus{border-color:#579cff}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#347fe0;color:white;font-size:14px;font-weight:bold;cursor:pointer;margin-top:8px}
+button:disabled{opacity:.5;cursor:wait}
+button.secondary{background:#29364d}
+button.link{background:transparent;color:#91bfff;padding:8px}
+.player-list{list-style:none;padding:0;margin:15px 0}
+.player-list li{background:#0b1425;border:1px solid #263650;border-radius:9px;padding:11px;margin:7px 0;color:#dce6f8;font-size:13px;line-height:1.7}
+.message{min-height:22px;font-size:13px;color:#f2c66d;line-height:1.7;margin-top:8px}
+.muted{color:#91a0bb;font-size:12px;line-height:1.8}
+.account-email{color:#9fc5ff;font-size:13px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.challenge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.challenge-card{background:#0b1425;border:1px solid #293b5a;border-radius:13px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.challenge-card h3{font-size:15px;margin:0;color:#e8edf9}
+.challenge-card p{font-size:12px;color:#9eacc5;line-height:1.7;margin:0;flex:1}
+.points{color:#f2c66d;font-size:12px}
+.challenge-card button{margin-top:3px}
+.challenge-card.done{border-color:#347a60}
+.challenge-card.done button{background:#245b49}
+.options{display:grid;gap:8px;margin:12px 0}
+.option{background:#1c2b45;border:1px solid #405577;text-align:right}
+.rank-list{padding:0;margin:0;list-style:none}
+.rank-list li{display:flex;justify-content:space-between;gap:10px;padding:10px;border-bottom:1px solid #263650;font-size:13px}
+.rank-list li:last-child{border-bottom:0}
+.rank-list strong{color:#f2c66d;white-space:nowrap}
+.badge{display:inline-block;border-radius:20px;background:#243650;color:#b9d6ff;padding:4px 8px;font-size:11px}
+@media(min-width:620px){.rooms{grid-template-columns:repeat(4,minmax(0,1fr))}.challenge-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:390px){.challenge-grid{grid-template-columns:1fr}.auth-row{flex-direction:column}}
