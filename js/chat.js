@@ -204,9 +204,9 @@ panel.className = "panel";
   const status = make("div", null, "rw-status");
   panel.append(box, status);
 
-  const authCard = document.querySelector(".auth-card");
-  if (authCard) authCard.insertAdjacentElement("afterend", panel);
-
+  const appMain = document.querySelector("main.container");
+if (appMain) appMain.appendChild(panel);
+else document.body.appendChild(panel);
   function say(text) {
     status.textContent = text || "";
   }
