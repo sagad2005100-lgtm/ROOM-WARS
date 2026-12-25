@@ -443,4 +443,228 @@
 
     avatar.replaceChildren();
     if (item?.avatar_url && /^https?:\/\//i.test(item.avatar_url)) {
-      const i
+           const img = document.createElement("img");
+      img.src = item.avatar_url;
+      img.alt = "";
+      img.onerror = () => {
+        avatar.replaceChildren();
+        avatar.textContent = item.kind === "group" ? "👥" : "👤";
+      };
+      avatar.appendChild(img);
+    } else {
+      avatar.textContent = item?.kind === "group"
+        ? "👥"
+        : (chatNameFor(item || {}).charAt(0) || "👤");
+    }
+
+    say("جارٍ تحميل الرسائل...");
+    try {
+      await loadMessages();
+      closeChannel();
+
+      channel = db()
+        .channel("room-wars-chat-" + id)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "chat_messages",
+            filter: "conversation_id=eq." + id
+          },
+          async () => {
+            try {
+              await loadMessages();
+              await loadInbox();
+            } catch (e) {
+              say("تعذر تحديث الرسائل: " + e.message);
+            }
+          }
+        )
+        .subscribe();
+
+      say("");
+      messageInput.focus();
+    } catch (e) {
+      say("تعذر تحميل الرسائل: " + e.message);
+    }
+  }
+
+  async function sendMessage() {
+    if (busy || !activeId) return;
+
+    const body = messageInput.value.trim();
+    if (!body) return;
+
+    busy = true;
+    send.disabled = true;
+
+    try {
+      const { error } = await db()
+        .from("chat_messages")
+        .insert({
+          conversation_id: activeId,
+          sender_id: uid(),
+          body
+        });
+
+      if (error) throw error;
+
+      messageInput.value = "";
+      await loadMessages();
+      await loadInbox();
+      say("");
+    } catch (e) {
+      say("تعذر إرسال الرسالة: " + e.message);
+    } finally {
+      busy = false;
+      send.disabled = false;
+    }
+  }
+
+  async function createDirect() {
+    const otherId = playerSelect.value;
+    if (!otherId) {
+      say("اختر لاعباً أولاً.");
+      return;
+    }
+
+    try {
+      say("جارٍ فتح المحادثة...");
+      const { data, error } = await db().rpc(
+        "create_or_get_direct_chat",
+        { p_other_user_id: otherId }
+      );
+
+      if (error) throw error;
+
+      await loadInbox();
+      await openConversation(data);
+      directForm.classList.add("rw-hidden");
+      say("");
+    } catch (e) {
+      say("تعذر إنشاء المحادثة: " + e.message);
+    }
+  }
+
+  async function createGroup() {
+    const title = groupName.value.trim();
+    const memberIds = [...membersBox.querySelectorAll('input[type="checkbox"]:checked')]
+      .map(x => x.value);
+
+    if (title.length < 2) {
+      say("اسم المجموعة يجب أن يكون حرفين على الأقل.");
+      return;
+    }
+
+    if (!memberIds.length) {
+      say("اختر لاعباً واحداً على الأقل.");
+      return;
+    }
+
+    const avatarUrl = groupAvatar.value.trim();
+
+    if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) {
+      say("رابط الصورة يجب أن يبدأ بـ https:// أو http://");
+      return;
+    }
+
+    try {
+      say("جارٍ إنشاء المجموعة...");
+      const { data, error } = await db().rpc("create_group_chat", {
+        p_title: title,
+        p_member_ids: memberIds,
+        p_avatar_url: avatarUrl || null
+      });
+
+      if (error) throw error;
+
+      groupName.value = "";
+      groupAvatar.value = "";
+      membersBox.querySelectorAll('input[type="checkbox"]').forEach(x => x.checked = false);
+      groupForm.classList.add("rw-hidden");
+
+      await loadInbox();
+      await openConversation(data);
+      say("");
+    } catch (e) {
+      say("تعذر إنشاء المجموعة: " + e.message);
+    }
+  }
+
+  function backToInbox() {
+    activeId = null;
+    closeChannel();
+    chat.classList.add("rw-hidden");
+    inbox.classList.remove("rw-hidden");
+    loadInbox().catch(e => say("تعذر تحديث المحادثات: " + e.message));
+  }
+
+  directBtn.addEventListener("click", () => {
+    directForm.classList.toggle("rw-hidden");
+    groupForm.classList.add("rw-hidden");
+  });
+
+  groupBtn.addEventListener("click", () => {
+    groupForm.classList.toggle("rw-hidden");
+    directForm.classList.add("rw-hidden");
+  });
+
+  cancelDirect.addEventListener("click", () => directForm.classList.add("rw-hidden"));
+  cancelGroup.addEventListener("click", () => groupForm.classList.add("rw-hidden"));
+
+  openDirectBtn.addEventListener("click", createDirect);
+  createGroupBtn.addEventListener("click", createGroup);
+
+  back.addEventListener("click", backToInbox);
+  send.addEventListener("click", sendMessage);
+
+  messageInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") sendMessage();
+  });
+
+  search.addEventListener("input", renderInbox);
+  refresh.addEventListener("click", () => {
+    loadInbox().catch(e => say("تعذر التحديث: " + e.message));
+    loadPlayers().catch(e => say("تعذر تحميل اللاعبين: " + e.message));
+  });
+
+  reloadMessages.addEventListener("click", () => {
+    loadMessages().catch(e => say("تعذر تحديث الرسائل: " + e.message));
+  });
+
+  if (typeof client !== "undefined" && client.auth) {
+    client.auth.onAuthStateChange(async (_event, session) => {
+      if (!session?.user) {
+        conversations = [];
+        participants = [];
+        players = [];
+        latest = {};
+        activeId = null;
+        closeChannel();
+        list.replaceChildren();
+        messageList.replaceChildren();
+        say("سجّل الدخول لعرض رسائلك.");
+        return;
+      }
+
+      try {
+        await loadPlayers();
+        await loadInbox();
+      } catch (e) {
+        say("تعذر تحميل الرسائل: " + e.message);
+      }
+    });
+  }
+
+  loadPlayers().then(loadInbox).catch(e => {
+    say("تعذر تشغيل المحادثات: " + e.message);
+  });
+
+  window.addEventListener("beforeunload", closeChannel);
+
+  box.addEventListener("click", e => {
+    if (e.target.closest("button")) return;
+  });
+
+})();
