@@ -312,7 +312,7 @@ function openRoom(id){
  const ul=document.getElementById("playerList");ul.innerHTML="";
  if(!list.length){const li=document.createElement("li");li.textContent="لا يوجد لاعبون مسجلون حتى الآن.";ul.appendChild(li)}
  else list.forEach((p,i)=>{const li=document.createElement("li");li.textContent=(i+1)+". "+p.player_name+" — ⭐ "+p.points+" نقطة";ul.appendChild(li)});
- document.getElementById("joinName").value=currentSession?.user?.user_metadata?.player_name||"";
+ document.getElementById("joinName").value="";
  const area=document.getElementById("joinArea"),msg=document.getElementById("message");area.classList.remove("hidden");
  if(!currentSession){area.classList.add("hidden");msg.textContent="سجّل الدخول أولاً حتى تنضم إلى غرفة."}
  else if(mine){area.classList.add("hidden");msg.textContent="هذا الحساب مسجل مسبقاً في الغرفة "+mine.room_id+". لا يمكنه التسجيل في غرفة ثانية."}
