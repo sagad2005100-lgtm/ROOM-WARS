@@ -1,105 +1,214 @@
-
 (function () {
   "use strict";
 
-  let chatConversationId = null;
-  let chatChannel = null;
-  let chatPlayers = [];
-  let chatBusy = false;
+  let conversationId = null;
+  let realtimeChannel = null;
+  let players = [];
+  let conversations = [];
+  let participants = [];
+  let busy = false;
 
   const style = document.createElement("style");
   style.textContent = `
     #roomWarsChat { margin:20px 0; }
-    #roomWarsChat .chat-tabs {
-      display:flex; gap:7px; flex-wrap:wrap; margin:12px 0;
+    #roomWarsChat * { box-sizing:border-box; }
+    #roomWarsChat .rw-head {
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;margin-bottom:15px;flex-wrap:wrap;
     }
+    #roomWarsChat h2,#roomWarsChat h3 { margin:0; }
     #roomWarsChat button {
-      cursor:pointer; border:0; border-radius:9px;
-      padding:11px; background:#347fe0; color:white;
-      font-weight:bold; font-size:13px;
+      border:0;border-radius:11px;padding:11px 14px;
+      background:#347fe0;color:white;font-weight:bold;
+      cursor:pointer;font-size:13px;margin:3px 0;
     }
     #roomWarsChat button.secondary { background:#29364d; }
     #roomWarsChat button:disabled { opacity:.5; }
-    #roomWarsChat select,
-    #roomWarsChat input {
-      width:100%; padding:12px; margin:7px 0;
-      border-radius:9px; border:1px solid #344664;
-      background:#0b1323; color:white; font-size:14px;
+    #roomWarsChat input,#roomWarsChat select {
+      width:100%;padding:12px;margin:7px 0;
+      border-radius:10px;border:1px solid #344664;
+      background:#0b1323;color:white;font-size:14px;
     }
+    #roomWarsChat .rw-actions {
+      display:grid;grid-template-columns:1fr 1fr;gap:8px;
+      margin:12px 0;
+    }
+    #roomWarsChat .rw-actions button { width:100%; }
+    #roomWarsChat .rw-list { display:grid;gap:8px;margin-top:12px; }
+    #roomWarsChat .rw-item {
+      display:flex;align-items:center;gap:11px;
+      width:100%;text-align:right;padding:13px;
+      border:1px solid #293b5a;border-radius:13px;
+      background:#0b1425;color:white;cursor:pointer;
+    }
+    #roomWarsChat .rw-avatar {
+      width:43px;height:43px;min-width:43px;
+      border-radius:50%;display:flex;align-items:center;
+      justify-content:center;background:#263d60;
+      color:#c8e0ff;font-size:19px;font-weight:bold;
+      overflow:hidden;
+    }
+    #roomWarsChat .rw-avatar img {
+      width:100%;height:100%;object-fit:cover;
+    }
+    #roomWarsChat .rw-item-info { min-width:0;flex:1; }
+    #roomWarsChat .rw-item-title {
+      font-size:14px;font-weight:bold;margin-bottom:5px;
+    }
+    #roomWarsChat .rw-item-sub {
+      font-size:11px;color:#91a0bb;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    #roomWarsChat .rw-chat-top {
+      display:flex;align-items:center;gap:10px;
+      padding-bottom:12px;border-bottom:1px solid #293b5a;
+    }
+    #roomWarsChat .rw-chat-top button { width:auto; }
     #rwChatMessages {
-      height:300px; overflow-y:auto; padding:10px;
-      background:#0b1323; border:1px solid #293b5a;
-      border-radius:12px; margin:12px 0;
+      height:350px;overflow-y:auto;padding:12px 5px;
+      background:#0b1323;border:1px solid #293b5a;
+      border-radius:13px;margin:12px 0;
     }
-    .rw-chat-message {
-      background:#17243a; padding:10px;
-      border-radius:10px; margin:8px 0;
-      overflow-wrap:anywhere; line-height:1.7;
+    #roomWarsChat .rw-message {
+      max-width:85%;width:max-content;
+      background:#17243a;padding:10px 12px;
+      border-radius:13px;margin:8px 0;
+      overflow-wrap:anywhere;line-height:1.7;
     }
-    .rw-chat-message.mine { background:#193b60; }
-    .rw-chat-name { color:#91bfff; font-size:12px; font-weight:bold; }
-    .rw-chat-time { color:#8798b5; font-size:10px; margin-top:4px; }
-    #rwChatStatus { color:#f2c66d; font-size:12px; min-height:22px; }
-    #rwChatSendRow { display:flex; gap:7px; align-items:center; }
-    #rwChatSendRow input { flex:1; min-width:0; }
-    #rwChatSendRow button { width:85px; }
+    #roomWarsChat .rw-message.mine {
+      background:#193b60;margin-right:auto;
+    }
+    #roomWarsChat .rw-sender {
+      color:#91bfff;font-size:11px;font-weight:bold;
+      margin-bottom:4px;
+    }
+    #roomWarsChat .rw-time {
+      color:#8798b5;font-size:10px;margin-top:5px;
+    }
+    #roomWarsChat .rw-send {
+      display:flex;gap:7px;align-items:center;
+    }
+    #roomWarsChat .rw-send input { flex:1;min-width:0; }
+    #roomWarsChat .rw-send button { min-width:75px; }
+    #roomWarsChat .rw-status {
+      color:#f2c66d;font-size:12px;
+      min-height:22px;line-height:1.7;margin-top:8px;
+    }
+    #roomWarsChat .rw-form {
+      background:#0b1425;border:1px solid #293b5a;
+      padding:13px;border-radius:13px;margin:12px 0;
+    }
+    #roomWarsChat .rw-members {
+      max-height:220px;overflow-y:auto;
+      border:1px solid #293b5a;border-radius:10px;
+      padding:8px;margin:8px 0;
+    }
+    #roomWarsChat .rw-member {
+      display:flex;align-items:center;gap:8px;
+      padding:8px;border-bottom:1px solid #263650;
+      font-size:13px;
+    }
+    #roomWarsChat .rw-member:last-child { border:0; }
+    #roomWarsChat .rw-member input {
+      width:18px;height:18px;margin:0;
+    }
+    #roomWarsChat .rw-empty {
+      color:#91a0bb;text-align:center;
+      padding:25px 10px;font-size:13px;line-height:1.8;
+    }
+    @media(max-width:390px) {
+      #roomWarsChat .rw-actions { grid-template-columns:1fr; }
+    }
   `;
   document.head.appendChild(style);
 
-  function element(tag, text, className) {
-    const el = document.createElement(tag);
-    if (text !== undefined) el.textContent = text;
-    if (className) el.className = className;
-    return el;
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    if (className) node.className = className;
+    return node;
   }
 
-  const panel = element("section", undefined, "panel");
+  const panel = el("section");
   panel.id = "roomWarsChat";
-  panel.classList.add("hidden");
+  panel.className = "panel hidden";
 
-  const heading = element("h2", "💬 مجتمع ROOM WARS");
-  panel.appendChild(heading);
+  const header = el("div", undefined, "rw-head");
+  header.appendChild(el("h2", "💬 الرسائل"));
+  const refreshBtn = el("button", "↻ تحديث", "secondary");
+  header.appendChild(refreshBtn);
+  panel.appendChild(header);
 
-  const description = element(
-    "p",
-    "تواصل مع اللاعبين في الجروب العام أو غرفتك أو عبر الرسائل الخاصة.",
-    "muted"
-  );
-  panel.appendChild(description);
+  const inboxView = el("div");
+  const actions = el("div", undefined, "rw-actions");
 
-  const tabs = element("div", undefined, "chat-tabs");
-  const globalBtn = element("button", "🌍 الجروب العام");
-  const roomBtn = element("button", "🏠 جروب غرفتي");
-  const directBtn = element("button", "✉️ رسالة خاصة");
-  tabs.append(globalBtn, roomBtn, directBtn);
-  panel.appendChild(tabs);
+  const newDirectBtn = el("button", "✉️ رسالة جديدة");
+  const newGroupBtn = el("button", "👥 إنشاء مجموعة");
+  actions.append(newDirectBtn, newGroupBtn);
+  inboxView.appendChild(actions);
 
-  const playerSelect = element("select");
-  playerSelect.classList.add("hidden");
-  const firstOption = element("option", "اختر لاعباً");
-  firstOption.value = "";
-  playerSelect.appendChild(firstOption);
-  panel.appendChild(playerSelect);
+  const directForm = el("div", undefined, "rw-form hidden");
+  directForm.appendChild(el("h3", "رسالة خاصة"));
+  const directSelect = el("select");
+  const directPlaceholder = el("option", "اختر اللاعب");
+  directPlaceholder.value = "";
+  directSelect.appendChild(directPlaceholder);
+  directForm.appendChild(directSelect);
+  const directOpenBtn = el("button", "فتح المحادثة");
+  const directCancelBtn = el("button", "إلغاء", "secondary");
+  directForm.append(directOpenBtn, directCancelBtn);
+  inboxView.appendChild(directForm);
 
-  const conversationTitle = element("h3", "اختر محادثة");
-  panel.appendChild(conversationTitle);
+  const groupForm = el("div", undefined, "rw-form hidden");
+  groupForm.appendChild(el("h3", "إنشاء مجموعة جديدة"));
 
-  const messages = element("div");
+  const groupName = el("input");
+  groupName.placeholder = "اسم المجموعة";
+  groupName.maxLength = 60;
+  groupForm.appendChild(groupName);
+
+  const groupAvatar = el("input");
+  groupAvatar.placeholder = "رابط صورة المجموعة (اختياري)";
+  groupForm.appendChild(groupAvatar);
+
+  groupForm.appendChild(el("p", "اختر اللاعبين الذين تريد إضافتهم:", "muted"));
+
+  const memberList = el("div", undefined, "rw-members");
+  groupForm.appendChild(memberList);
+
+  const createGroupBtn = el("button", "إنشاء المجموعة");
+  const cancelGroupBtn = el("button", "إلغاء", "secondary");
+  groupForm.append(createGroupBtn, cancelGroupBtn);
+  inboxView.appendChild(groupForm);
+
+  const inboxList = el("div", undefined, "rw-list");
+  inboxView.appendChild(inboxList);
+
+  const chatView = el("div", " ", "hidden");
+  const chatTop = el("div", undefined, "rw-chat-top");
+  const backBtn = el("button", "رجوع", "secondary");
+  const chatTitle = el("h3", "المحادثة");
+  chatTop.append(backBtn, chatTitle);
+  chatView.appendChild(chatTop);
+
+  const messages = el("div");
   messages.id = "rwChatMessages";
-  panel.appendChild(messages);
+  chatView.appendChild(messages);
 
-  const sendRow = element("div");
-  sendRow.id = "rwChatSendRow";
-  const messageInput = element("input");
+  const sendRow = el("div", undefined, "rw-send");
+  const messageInput = el("input");
   messageInput.placeholder = "اكتب رسالتك...";
   messageInput.maxLength = 2000;
   messageInput.autocomplete = "off";
-  const sendBtn = element("button", "إرسال");
+  const sendBtn = el("button", "إرسال");
   sendRow.append(messageInput, sendBtn);
-  panel.appendChild(sendRow);
+  chatView.appendChild(sendRow);
 
-  const status = element("div");
-  status.id = "rwChatStatus";
+  panel.append(inboxView, chatView);
+
+  const status = el("div", undefined, "rw-status");
   panel.appendChild(status);
 
   const accountSection = document.querySelector(".auth-card");
@@ -107,34 +216,56 @@
     accountSection.insertAdjacentElement("afterend", panel);
   }
 
-  function setStatus(text) {
-    status.textContent = text || "";
+  function setStatus(message) {
+    status.textContent = message || "";
   }
 
-  function currentPlayer() {
-    if (typeof getMyPlayer !== "function") return null;
-    return getMyPlayer();
+  function closeRealtime() {
+    if (realtimeChannel && typeof client !== "undefined") {
+      client.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+    }
   }
 
-  function showChat() {
-    const loggedIn = !!currentSession;
+  function currentUserId() {
+    return currentSession && currentSession.user
+      ? currentSession.user.id
+      : null;
+  }
+
+  function playerName(userId) {
+    const player = players.find(p => p.user_id === userId);
+    return player ? player.player_name : "لاعب";
+  }
+
+  function showInbox() {
+    closeRealtime();
+    conversationId = null;
+    chatView.classList.add("hidden");
+    inboxView.classList.remove("hidden");
+    messages.replaceChildren();
+    messageInput.value = "";
+    setStatus("");
+  }
+
+  function showChatPanel(session) {
+    const loggedIn = !!session;
     panel.classList.toggle("hidden", !loggedIn);
+
     if (!loggedIn) {
-      closeSubscription();
-      chatConversationId = null;
+      closeRealtime();
+      conversationId = null;
+      messages.replaceChildren();
+      inboxList.replaceChildren();
+      return;
     }
+
+    loadInbox().catch(error => {
+      setStatus("تعذر تحميل الرسائل: " + error.message);
+    });
   }
 
-  function closeSubscription() {
-    if (chatChannel) {
-      client.removeChannel(chatChannel);
-      chatChannel = null;
-    }
-  }
-
-  async function loadPlayerList() {
-    if (!currentSession) return;
-
+  async function loadPlayers() {
     const { data, error } = await client
       .from("players")
       .select("user_id,player_name,room_id")
@@ -142,177 +273,260 @@
 
     if (error) throw error;
 
-    chatPlayers = (data || []).filter(
-      p => p.user_id !== currentSession.user.id
+    players = (data || []).filter(
+      p => p.user_id !== currentUserId()
     );
 
-    playerSelect.replaceChildren();
-    const placeholder = element("option", "اختر لاعباً");
+    directSelect.replaceChildren();
+    const placeholder = el("option", "اختر اللاعب");
     placeholder.value = "";
-    playerSelect.appendChild(placeholder);
+    directSelect.appendChild(placeholder);
 
-    chatPlayers.forEach(player => {
-      const option = element(
+    players.forEach(player => {
+      const option = el(
         "option",
         player.player_name + " — الغرفة " + player.room_id
       );
       option.value = player.user_id;
-      playerSelect.appendChild(option);
+      directSelect.appendChild(option);
+    });
+
+    memberList.replaceChildren();
+
+    players.forEach(player => {
+      const label = el("label", undefined, "rw-member");
+      const checkbox = el("input");
+      checkbox.type = "checkbox";
+      checkbox.value = player.user_id;
+
+      label.append(
+        checkbox,
+        el(
+          "span",
+          player.player_name + " — الغرفة " + player.room_id
+        )
+      );
+
+      memberList.appendChild(label);
     });
   }
 
-  async function loadMessages() {
-    if (!chatConversationId) return;
+  async function loadInbox() {
+    if (!currentUserId()) return;
 
-    const conversationId = chatConversationId;
-    const { data, error } = await client
-      .from("chat_messages")
-      .select("id,sender_id,body,created_at")
-      .eq("conversation_id", conversationId)
-      .order("created_at", { ascending: true })
-      .limit(100);
+    setStatus("جارٍ تحميل المحادثات...");
 
-    if (error) {
-      setStatus("تعذر تحميل الرسائل: " + error.message);
+    await loadPlayers();
+
+    const { data: myMemberships, error: membershipError } =
+      await client
+        .from("chat_participants")
+        .select("conversation_id,user_id,member_role")
+        .eq("user_id", currentUserId());
+
+    if (membershipError) throw membershipError;
+
+    const ids = [...new Set(
+      (myMemberships || []).map(p => p.conversation_id)
+    )];
+
+    if (!ids.length) {
+      conversations = [];
+      participants = [];
+      renderInbox();
+      setStatus("لا توجد محادثات بعد. ابدأ رسالة أو أنشئ مجموعة.");
       return;
     }
 
-    if (conversationId !== chatConversationId) return;
+    const { data: chats, error: chatsError } = await client
+      .from("chat_conversations")
+      .select("id,kind,title,owner_id,avatar_url,created_at,direct_user_low,direct_user_high")
+      .in("id", ids)
+      .in("kind", ["direct", "group"])
+      .order("created_at", { ascending: false });
+
+    if (chatsError) throw chatsError;
+
+    conversations = chats || [];
+
+    const { data: allMembers, error: membersError } = await client
+      .from("chat_participants")
+      .select("conversation_id,user_id,member_role")
+      .in("conversation_id", conversations.map(c => c.id));
+
+    if (membersError) throw membersError;
+
+    participants = allMembers || [];
+
+    renderInbox();
+    setStatus("");
+  }
+
+  function conversationDisplayName(chat) {
+    if (chat.kind === "group") {
+      return chat.title || "مجموعة جديدة";
+    }
+
+    const other = participants.find(
+      p =>
+        p.conversation_id === chat.id &&
+        p.user_id !== currentUserId()
+    );
+
+    return other ? playerName(other.user_id) : "محادثة خاصة";
+  }
+
+  function renderInbox() {
+    inboxList.replaceChildren();
+
+    if (!conversations.length) {
+      inboxList.appendChild(
+        el(
+          "div",
+          "ما عندك محادثات حالياً.\nاضغط «رسالة جديدة» أو «إنشاء مجموعة» حتى تبدأ.",
+          "rw-empty"
+        )
+      );
+      return;
+    }
+
+    conversations.forEach(chat => {
+      const name = conversationDisplayName(chat);
+      const item = el("button", undefined, "rw-item");
+
+      const avatar = el("div", undefined, "rw-avatar");
+
+      if (chat.avatar_url) {
+        const img = document.createElement("img");
+        img.src = chat.avatar_url;
+        img.alt = "";
+        img.onerror = () => {
+          avatar.textContent = chat.kind === "group" ? "👥" : "👤";
+        };
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = chat.kind === "group" ? "👥" : "👤";
+      }
+
+      const info = el("div", undefined, "rw-item-info");
+      info.appendChild(el("div", name, "rw-item-title"));
+
+      const subtitle = chat.kind === "group"
+        ? "مجموعة • " +
+          participants.filter(p => p.conversation_id === chat.id).length +
+          " أعضاء"
+        : "محادثة خاصة";
+
+      info.appendChild(el("div", subtitle, "rw-item-sub"));
+
+      item.append(avatar, info);
+      item.addEventListener("click", () => {
+        openConversation(chat.id, name).catch(error => {
+          setStatus("تعذر فتح المحادثة: " + error.message);
+        });
+      });
+
+      inboxList.appendChild(item);
+    });
+  }
+
+  async function openConversation(id, title) {
+    if (!id) return;
+
+    closeRealtime();
+    conversationId = id;
+
+    inboxView.classList.add("hidden");
+    chatView.classList.remove("hidden");
+    chatTitle.textContent = title;
+    messages.replaceChildren();
+
+    setStatus("جارٍ تحميل الرسائل...");
+
+    await loadMessages();
+
+    realtimeChannel = client
+      .channel("rw-chat-" + id)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "chat_messages",
+          filter: "conversation_id=eq." + id
+        },
+        () => {
+          if (conversationId === id) {
+            loadMessages();
+          }
+        }
+      )
+      .subscribe(state => {
+        if (state === "SUBSCRIBED") {
+          setStatus("متصل — المحادثة محدثة مباشرة.");
+        } else if (state === "CHANNEL_ERROR") {
+          setStatus("تعذر الاتصال المباشر. يمكنك تحديث الصفحة.");
+        }
+      });
+  }
+
+  async function loadMessages() {
+    if (!conversationId) return;
+
+    const id = conversationId;
+
+    const { data, error } = await client
+      .from("chat_messages")
+      .select("id,sender_id,body,created_at")
+      .eq("conversation_id", id)
+      .order("created_at", { ascending: true })
+      .limit(100);
+
+    if (error) throw error;
+    if (id !== conversationId) return;
 
     messages.replaceChildren();
 
     (data || []).forEach(msg => {
-      const player = chatPlayers.find(
-        p => p.user_id === msg.sender_id
-      );
+      const mine = msg.sender_id === currentUserId();
 
-      const mine = msg.sender_id === currentSession.user.id;
-      const name = mine
-        ? "أنت"
-        : (player ? player.player_name : "لاعب");
-
-      const card = element(
+      const bubble = el(
         "div",
         undefined,
-        "rw-chat-message" + (mine ? " mine" : "")
+        "rw-message" + (mine ? " mine" : "")
       );
 
-      card.appendChild(element("div", name, "rw-chat-name"));
-      card.appendChild(element("div", msg.body));
+      if (!mine) {
+        bubble.appendChild(
+          el("div", playerName(msg.sender_id), "rw-sender")
+        );
+      }
+
+      bubble.appendChild(el("div", msg.body));
 
       const time = new Date(msg.created_at);
-      card.appendChild(
-        element(
-          "div",
-          time.toLocaleString("ar-IQ"),
-          "rw-chat-time"
-        )
+      bubble.appendChild(
+        el("div", time.toLocaleString("ar-IQ"), "rw-time")
       );
 
-      messages.appendChild(card);
+      messages.appendChild(bubble);
     });
 
     messages.scrollTop = messages.scrollHeight;
   }
 
-  async function openConversation(id, title) {
-    if (!id) {
-      setStatus("لم يتم العثور على المحادثة.");
+  async function openDirectChat() {
+    const otherId = directSelect.value;
+
+    if (!otherId) {
+      setStatus("اختر لاعباً أولاً.");
       return;
     }
 
-    closeSubscription();
-    chatConversationId = id;
-    conversationTitle.textContent = title;
-    messages.replaceChildren();
-    setStatus("جارٍ تحميل الرسائل...");
+    setStatus("جارٍ فتح المحادثة الخاصة...");
+    directOpenBtn.disabled = true;
 
-    await loadMessages();
-
-    chatChannel = client
-      .channel("room-wars-chat-" + id)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "chat_messages",
-          filter: "conversation_id=eq." + id
-        },
-        async () => {
-          await loadMessages();
-        }
-      )
-      .subscribe((state) => {
-        if (state === "SUBSCRIBED") {
-          setStatus("متصل — الرسائل تتحدث مباشرة.");
-        } else if (state === "CHANNEL_ERROR") {
-          setStatus("تعذر الاتصال الفوري. حاول تحديث الصفحة.");
-        }
-      });
-  }
-
-  async function openGlobal() {
     try {
-      playerSelect.classList.add("hidden");
-      setStatus("جارٍ فتح الجروب العام...");
-
-      const { data, error } = await client
-        .from("chat_conversations")
-        .select("id")
-        .eq("kind", "global")
-        .maybeSingle();
-
-      if (error) throw error;
-      if (!data) throw new Error("الجروب العام غير موجود.");
-
-      await openConversation(data.id, "🌍 الجروب العام");
-    } catch (error) {
-      setStatus(error.message);
-    }
-  }
-
-  async function openRoomChat() {
-    try {
-      playerSelect.classList.add("hidden");
-
-      const mine = currentPlayer();
-      if (!mine) {
-        setStatus("يجب أن تنضم إلى غرفة أولاً.");
-        return;
-      }
-
-      setStatus("جارٍ فتح جروب الغرفة...");
-
-      const { data, error } = await client
-        .from("chat_conversations")
-        .select("id")
-        .eq("kind", "room")
-        .eq("room_id", mine.room_id)
-        .maybeSingle();
-
-      if (error) throw error;
-      if (!data) throw new Error("جروب الغرفة غير موجود.");
-
-      await openConversation(
-        data.id,
-        "🏠 دردشة الغرفة " + mine.room_id
-      );
-    } catch (error) {
-      setStatus(error.message);
-    }
-  }
-
-  async function openDirectChat() {
-    try {
-      const otherId = playerSelect.value;
-      if (!otherId) {
-        setStatus("اختر لاعباً أولاً.");
-        return;
-      }
-
-      setStatus("جارٍ فتح المحادثة الخاصة...");
-
       const { data, error } = await client.rpc(
         "create_or_get_direct_chat",
         { p_other_user_id: otherId }
@@ -320,19 +534,84 @@
 
       if (error) throw error;
 
-      const player = chatPlayers.find(p => p.user_id === otherId);
-      const name = player ? player.player_name : "اللاعب";
+      const name = playerName(otherId);
 
-      await openConversation(data, "✉️ محادثة خاصة مع " + name);
+      directForm.classList.add("hidden");
+
+      await loadInbox();
+      await openConversation(data, name);
     } catch (error) {
-      setStatus(error.message);
+      setStatus("تعذر فتح المحادثة: " + error.message);
+    } finally {
+      directOpenBtn.disabled = false;
+    }
+  }
+
+  async function createGroup() {
+    if (busy) return;
+
+    const title = groupName.value.trim();
+    const avatarUrl = groupAvatar.value.trim();
+
+    const selectedIds = Array.from(
+      memberList.querySelectorAll('input[type="checkbox"]:checked')
+    ).map(input => input.value);
+
+    if (title.length < 2) {
+      setStatus("اكتب اسم المجموعة، ويجب أن يكون حرفين على الأقل.");
+      return;
+    }
+
+    if (!selectedIds.length) {
+      setStatus("اختر لاعباً واحداً على الأقل لإضافته للمجموعة.");
+      return;
+    }
+
+    if (avatarUrl && !/^https?:\/\/\S+$/i.test(avatarUrl)) {
+      setStatus("رابط الصورة غير صحيح.");
+      return;
+    }
+
+    busy = true;
+    createGroupBtn.disabled = true;
+    setStatus("جارٍ إنشاء المجموعة...");
+
+    try {
+      const { data, error } = await client.rpc(
+        "create_group_chat",
+        {
+          p_title: title,
+          p_member_ids: selectedIds,
+          p_avatar_url: avatarUrl || null
+        }
+      );
+
+      if (error) throw error;
+
+      groupName.value = "";
+      groupAvatar.value = "";
+      memberList.querySelectorAll('input[type="checkbox"]').forEach(
+        checkbox => checkbox.checked = false
+      );
+
+      groupForm.classList.add("hidden");
+
+      await loadInbox();
+      await openConversation(data, title);
+
+      setStatus("تم إنشاء المجموعة بنجاح.");
+    } catch (error) {
+      setStatus("تعذر إنشاء المجموعة: " + error.message);
+    } finally {
+      busy = false;
+      createGroupBtn.disabled = false;
     }
   }
 
   async function sendMessage() {
-    if (chatBusy) return;
+    if (busy) return;
 
-    if (!currentSession || !chatConversationId) {
+    if (!conversationId || !currentUserId()) {
       setStatus("افتح محادثة أولاً.");
       return;
     }
@@ -340,15 +619,15 @@
     const body = messageInput.value.trim();
     if (!body) return;
 
-    chatBusy = true;
+    busy = true;
     sendBtn.disabled = true;
 
     try {
       const { error } = await client
         .from("chat_messages")
         .insert({
-          conversation_id: chatConversationId,
-          sender_id: currentSession.user.id,
+          conversation_id: conversationId,
+          sender_id: currentUserId(),
           body: body
         });
 
@@ -360,26 +639,57 @@
     } catch (error) {
       setStatus("تعذر إرسال الرسالة: " + error.message);
     } finally {
-      chatBusy = false;
+      busy = false;
       sendBtn.disabled = false;
     }
   }
 
-  globalBtn.addEventListener("click", openGlobal);
-  roomBtn.addEventListener("click", openRoomChat);
+  newDirectBtn.addEventListener("click", async () => {
+    groupForm.classList.add("hidden");
+    directForm.classList.toggle("hidden");
 
-  directBtn.addEventListener("click", async () => {
-    playerSelect.classList.remove("hidden");
-    setStatus("اختر لاعباً ثم اضغط على زر الرسائل الخاصة مرة أخرى.");
     try {
-      await loadPlayerList();
+      await loadPlayers();
+      setStatus("اختر اللاعب الذي تريد مراسلته.");
     } catch (error) {
       setStatus(error.message);
     }
   });
 
-  playerSelect.addEventListener("change", () => {
-    if (playerSelect.value) openDirectChat();
+  newGroupBtn.addEventListener("click", async () => {
+    directForm.classList.add("hidden");
+    groupForm.classList.toggle("hidden");
+
+    try {
+      await loadPlayers();
+      setStatus("حدد أعضاء المجموعة واكتب اسمها.");
+    } catch (error) {
+      setStatus(error.message);
+    }
+  });
+
+  directOpenBtn.addEventListener("click", openDirectChat);
+
+  directCancelBtn.addEventListener("click", () => {
+    directForm.classList.add("hidden");
+    setStatus("");
+  });
+
+  createGroupBtn.addEventListener("click", createGroup);
+
+  cancelGroupBtn.addEventListener("click", () => {
+    groupForm.classList.add("hidden");
+    setStatus("");
+  });
+
+  backBtn.addEventListener("click", () => {
+    showInbox();
+    loadInbox().catch(error => setStatus(error.message));
+  });
+
+  refreshBtn.addEventListener("click", () => {
+    if (!currentUserId()) return;
+    loadInbox().catch(error => setStatus(error.message));
   });
 
   sendBtn.addEventListener("click", sendMessage);
@@ -388,22 +698,15 @@
     if (event.key === "Enter") sendMessage();
   });
 
-  const oldAuthHandler = client.auth.onAuthStateChange;
   client.auth.onAuthStateChange((event, session) => {
-    showChat();
-
     if (session) {
-      loadPlayerList().catch(error => setStatus(error.message));
+      showChatPanel(session);
     } else {
-      closeSubscription();
-      chatConversationId = null;
-      messages.replaceChildren();
+      showChatPanel(null);
     }
   });
 
-  showChat();
-
   if (currentSession) {
-    loadPlayerList().catch(error => setStatus(error.message));
+    showChatPanel(currentSession);
   }
 })();
