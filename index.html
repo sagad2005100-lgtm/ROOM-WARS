@@ -326,5 +326,117 @@ async function joinSelectedRoom(){
  const name=document.getElementById("joinName").value.trim(),button=document.getElementById("joinBtn"),message=document.getElementById("message");
  if(name.length<2){message.textContent="اكتب اسم لاعب لا يقل عن حرفين.";return}
  button.disabled=true;message.textContent="جارٍ تسجيل حسابك في الغرفة...";
+ try{  const {error}=await client.rpc("join_room",{
+   p_room_id:selectedRoom,
+   p_player_name:name
+  });
+  if(error)throw error;
+
+  await loadData();
+  openRoom(selectedRoom);
+  message.textContent="تم انضمام حسابك بنجاح.";
+
+ }catch(error){
+  message.textContent=friendlyError(error);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+function openChallenge(ch,item){
+ currentChallenge={challenge:ch,item:item};
+ document.getElementById("challengeModalTitle").textContent=ch.title||"التحدي";
+ document.getElementById("challengePrompt").textContent=item.prompt||"";
+ document.getElementById("challengeMessage").textContent="";
+ const area=document.getElementById("challengeAnswerArea");
+ area.innerHTML="";
+
+ let options=item.options;
+ if(typeof options==="string"){
+  try{options=JSON.parse(options)}catch(e){options=[]}
+ }
+
+ if(Array.isArray(options)&&options.length){
+  const wrap=document.createElement("div");
+  wrap.className="options";
+  options.forEach(option=>{
+   const value=typeof option==="object"?(option.value??option.text??option.label??""):option;
+   const label=typeof option==="object"?(option.label??option.text??option.value??""):option;
+   const btn=document.createElement("button");
+   btn.className="option";
+   btn.textContent=String(label);
+   btn.addEventListener("click",()=>submitChallengeAnswer(item.id,String(value)));
+   wrap.appendChild(btn);
+  });
+  area.appendChild(wrap);
+ }else{
+  const input=document.createElement("input");
+  input.id="challengeAnswer";
+  input.placeholder="اكتب إجابتك هنا";
+  area.appendChild(input);
+
+  const btn=document.createElement("button");
+  btn.textContent="إرسال الإجابة";
+  btn.addEventListener("click",()=>{
+   submitChallengeAnswer(item.id,input.value.trim());
+  });
+  area.appendChild(btn);
+ }
+
+ document.getElementById("challengeOverlay").style.display="flex";
+}
+
+function closeChallenge(){
+ document.getElementById("challengeOverlay").style.display="none";
+ currentChallenge=null;
+}
+
+async function submitChallengeAnswer(itemId,answer){
+ const msg=document.getElementById("challengeMessage");
+ const area=document.getElementById("challengeAnswerArea");
+
+ if(!currentSession){
+  msg.textContent="سجّل الدخول أولاً.";
+  return;
+ }
+ if(!answer){
+  msg.textContent="اكتب إجابتك أولاً.";
+  return;
+ }
+
+ area.querySelectorAll("button,input").forEach(el=>el.disabled=true);
+ msg.textContent="جارٍ التحقق من الإجابة...";
+
  try{
-  const {error}=await client.rpc
+  const {error}=await client.rpc("submit_challenge_answer",{
+   p_item_id:itemId,
+   p_answer:answer
+  });
+  if(error)throw error;
+
+  await loadData();
+  const attempt=myAttempts.find(a=>String(a.item_id)===String(itemId));
+
+  if(attempt&&attempt.is_correct){
+   msg.textContent="إجابة صحيحة! حصلت على "+attempt.points_awarded+" نقطة.";
+  }else if(attempt){
+   msg.textContent="تم تسجيل المحاولة، لكن الإجابة غير صحيحة.";
+  }else{
+   msg.textContent="تم إرسال الإجابة.";
+  }
+ }catch(error){
+  msg.textContent=friendlyError(error);
+  area.querySelectorAll("button,input").forEach(el=>el.disabled=false);
+ }
+}
+
+setAuthMode("signup");
+renderRooms();
+renderRoomLeaderboard();
+loadData();
+setInterval(loadData,20000);
+
+</script>
+</body>
+</html>
+  
