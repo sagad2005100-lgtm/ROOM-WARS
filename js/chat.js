@@ -916,7 +916,299 @@
           }
         }
       )
-      .subscribe(state => {
+            .subscribe(state => {
         if (state === "SUBSCRIBED") {
           setStatus("متصل — المحادثة محدثة مباشرة.");
-        } else if (state === "CHANNEL_ERRO
+        } else if (
+          state === "CHANNEL_ERROR" ||
+          state === "TIMED_OUT"
+        ) {
+          setStatus("تعذر الاتصال المباشر. حاول تحديث المحادثة.");
+        }
+      });
+  }
+
+  async function loadMessages() {
+    if (!conversationId) return;
+
+    const id = conversationId;
+
+    const { data, error } = await client
+      .from("chat_messages")
+      .select("id,sender_id,body,created_at")
+      .eq("conversation_id", id)
+      .order("created_at", { ascending: true })
+      .limit(100);
+
+    if (error) throw error;
+    if (id !== conversationId) return;
+
+    messages.replaceChildren();
+
+    if (!data || !data.length) {
+      messages.appendChild(
+        el("div", "ابدأ المحادثة بإرسال أول رسالة 👋", "rw-empty")
+      );
+      return;
+    }
+
+    data.forEach(msg => {
+      const mine = msg.sender_id === currentUserId();
+
+      const bubble = el(
+        "div",
+        undefined,
+        "rw-message" + (mine ? " mine" : "")
+      );
+
+      if (!mine) {
+        bubble.appendChild(
+          el("div", playerName(msg.sender_id), "rw-sender")
+        );
+      }
+
+      bubble.appendChild(el("div", msg.body));
+
+      const time = new Date(msg.created_at);
+
+      bubble.appendChild(
+        el("div", time.toLocaleString("ar-IQ"), "rw-time")
+      );
+
+      messages.appendChild(bubble);
+    });
+
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  async function openDirectChat() {
+    const otherId = directSelect.value;
+
+    if (!otherId) {
+      setStatus("اختر لاعباً أولاً.");
+      return;
+    }
+
+    setStatus("جارٍ فتح المحادثة الخاصة...");
+    directOpenBtn.disabled = true;
+
+    try {
+      const { data, error } = await client.rpc(
+        "create_or_get_direct_chat",
+        {
+          p_other_user_id: otherId
+        }
+      );
+
+      if (error) throw error;
+
+      const name = playerName(otherId);
+
+      directForm.classList.add("rw-hidden");
+
+      await loadInbox();
+      await openConversation(data, name);
+
+    } catch (error) {
+      setStatus("تعذر فتح المحادثة: " + error.message);
+
+    } finally {
+      directOpenBtn.disabled = false;
+    }
+  }
+
+  async function createGroup() {
+    if (busy) return;
+
+    const title = groupName.value.trim();
+    const avatarUrl = groupAvatar.value.trim();
+
+    const selectedIds = Array.from(
+      memberList.querySelectorAll(
+        'input[type="checkbox"]:checked'
+      )
+    ).map(input => input.value);
+
+    if (title.length < 2) {
+      setStatus("اكتب اسم المجموعة، ويجب أن يكون حرفين على الأقل.");
+      return;
+    }
+
+    if (!selectedIds.length) {
+      setStatus("اختر لاعباً واحداً على الأقل.");
+      return;
+    }
+
+    if (avatarUrl && !/^https?:\/\/\S+$/i.test(avatarUrl)) {
+      setStatus("رابط الصورة غير صحيح.");
+      return;
+    }
+
+    busy = true;
+    createGroupBtn.disabled = true;
+
+    setStatus("جارٍ إنشاء المجموعة...");
+
+    try {
+      const { data, error } = await client.rpc(
+        "create_group_chat",
+        {
+          p_title: title,
+          p_member_ids: selectedIds,
+          p_avatar_url: avatarUrl || null
+        }
+      );
+
+      if (error) throw error;
+
+      groupName.value = "";
+      groupAvatar.value = "";
+
+      memberList
+        .querySelectorAll('input[type="checkbox"]')
+        .forEach(checkbox => {
+          checkbox.checked = false;
+        });
+
+      groupForm.classList.add("rw-hidden");
+
+      await loadInbox();
+      await openConversation(data, title);
+
+      setStatus("تم إنشاء المجموعة بنجاح.");
+
+    } catch (error) {
+      setStatus("تعذر إنشاء المجموعة: " + error.message);
+
+    } finally {
+      busy = false;
+      createGroupBtn.disabled = false;
+    }
+  }
+
+  async function sendMessage() {
+    if (busy) return;
+
+    if (!conversationId || !currentUserId()) {
+      setStatus("افتح محادثة أولاً.");
+      return;
+    }
+
+    const body = messageInput.value.trim();
+
+    if (!body) return;
+
+    busy = true;
+    sendBtn.disabled = true;
+
+    const activeConversation = conversationId;
+
+    try {
+      const { error } = await client
+        .from("chat_messages")
+        .insert({
+          conversation_id: activeConversation,
+          sender_id: currentUserId(),
+          body: body
+        });
+
+      if (error) throw error;
+
+      messageInput.value = "";
+
+      if (conversationId === activeConversation) {
+        await loadMessages();
+      }
+
+      setStatus("تم إرسال الرسالة.");
+
+    } catch (error) {
+      setStatus("تعذر إرسال الرسالة: " + error.message);
+
+    } finally {
+      busy = false;
+      sendBtn.disabled = false;
+    }
+  }
+
+  newDirectBtn.addEventListener("click", async () => {
+    groupForm.classList.add("rw-hidden");
+    directForm.classList.toggle("rw-hidden");
+
+    if (!directForm.classList.contains("rw-hidden")) {
+      try {
+        await loadPlayers();
+        setStatus("اختر اللاعب الذي تريد مراسلته.");
+      } catch (error) {
+        setStatus(error.message);
+      }
+    }
+  });
+
+  newGroupBtn.addEventListener("click", async () => {
+    directForm.classList.add("rw-hidden");
+    groupForm.classList.toggle("rw-hidden");
+
+    if (!groupForm.classList.contains("rw-hidden")) {
+      try {
+        await loadPlayers();
+        setStatus("حدد أعضاء المجموعة واكتب اسمها.");
+      } catch (error) {
+        setStatus(error.message);
+      }
+    }
+  });
+
+  directOpenBtn.addEventListener("click", openDirectChat);
+
+  directCancelBtn.addEventListener("click", () => {
+    directForm.classList.add("rw-hidden");
+    setStatus("");
+  });
+
+  createGroupBtn.addEventListener("click", createGroup);
+
+  cancelGroupBtn.addEventListener("click", () => {
+    groupForm.classList.add("rw-hidden");
+    setStatus("");
+  });
+
+  backBtn.addEventListener("click", () => {
+    showInbox();
+
+    loadInbox().catch(error => {
+      setStatus(error.message);
+    });
+  });
+
+  refreshBtn.addEventListener("click", () => {
+    if (!currentUserId()) return;
+
+    loadInbox().catch(error => {
+      setStatus(error.message);
+    });
+  });
+
+  searchInput.addEventListener("input", renderInbox);
+
+  sendBtn.addEventListener("click", sendMessage);
+
+  messageInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      sendMessage();
+    }
+  });
+
+  client.auth.onAuthStateChange((event, session) => {
+    if (session) {
+      showChatPanel(session);
+    } else {
+      showChatPanel(null);
+    }
+  });
+
+  if (currentSession) {
+    showChatPanel(currentSession);
+  }
+
+})();
