@@ -56,3 +56,227 @@ button.link{background:transparent;color:#91bfff;padding:8px}
 .badge{display:inline-block;border-radius:20px;background:#243650;color:#b9d6ff;padding:4px 8px;font-size:11px}
 @media(min-width:620px){.rooms{grid-template-columns:repeat(4,minmax(0,1fr))}.challenge-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:390px){.challenge-grid{grid-template-columns:1fr}.auth-row{flex-direction:column}}
+/* ==================================
+   ROOM WARS - PREMIUM CHAT DESIGN
+================================== */
+
+#roomWarsChat {
+  width:100%;
+  max-width:100%;
+  margin:0 auto 20px;
+  padding:22px;
+  border-radius:25px;
+  border:1px solid #293d60;
+  background:
+    radial-gradient(circle at 95% 0%,#263c702e,transparent 35%),
+    linear-gradient(145deg,#131f36,#0d1729);
+  box-shadow:0 15px 45px #0004;
+}
+
+#roomWarsChat .rw-head {
+  justify-content:space-between;
+  margin-bottom:25px;
+}
+
+#roomWarsChat .rw-heading-icon {
+  width:54px;
+  height:54px;
+  border-radius:18px;
+  box-shadow:0 7px 20px #5267dc44;
+}
+
+#roomWarsChat .rw-head button {
+  width:48px;
+  min-width:48px;
+  height:48px;
+  padding:0;
+  border-radius:15px;
+  font-size:23px;
+  flex-shrink:0;
+}
+
+#roomWarsChat .rw-actions {
+  gap:12px;
+  margin:22px 0;
+}
+
+#roomWarsChat .rw-actions button {
+  min-height:57px;
+  border-radius:17px;
+  font-size:14px;
+  box-shadow:0 7px 18px #0002;
+}
+
+#roomWarsChat .rw-actions button:first-child {
+  background:linear-gradient(135deg,#347fe9,#5368df);
+}
+
+#roomWarsChat .rw-actions button:last-child {
+  background:linear-gradient(135deg,#6548c9,#8249bb);
+}
+
+#roomWarsChat .rw-search {
+  margin:20px 0 25px;
+}
+
+#roomWarsChat .rw-search input {
+  height:57px;
+  border-radius:17px;
+  padding-right:45px;
+  background:#0a1425;
+  border:1px solid #304563;
+}
+
+#roomWarsChat .rw-section-label {
+  font-size:14px;
+  font-weight:800;
+  color:#d5e2f7;
+  margin:22px 3px 13px;
+}
+
+#roomWarsChat .rw-list {
+  gap:11px;
+}
+
+#roomWarsChat .rw-item {
+  min-height:82px;
+  padding:14px;
+  border-radius:18px;
+  background:linear-gradient(120deg,#192944,#111d31);
+  border:1px solid #2b4161;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+
+#roomWarsChat .rw-item:active {
+  transform:scale(.98);
+}
+
+#roomWarsChat .rw-avatar {
+  width:55px;
+  height:55px;
+  min-width:55px;
+  border:2px solid #5475ad;
+  background:linear-gradient(135deg,#315c9b,#6448a8);
+  box-shadow:0 4px 13px #0004;
+}
+
+#roomWarsChat .rw-item-title {
+  color:#f4f7ff;
+  font-size:15px;
+  margin-bottom:8px;
+}
+
+#roomWarsChat .rw-item-sub {
+  color:#9bacc8;
+  font-size:12px;
+}
+
+#roomWarsChat .rw-item-arrow {
+  font-size:25px;
+  color:#8da9d2;
+}
+
+#roomWarsChat .rw-empty {
+  padding:35px 18px;
+  border-radius:20px;
+  background:linear-gradient(145deg,#14243a,#0e1a2d);
+  border:1px dashed #405777;
+  line-height:2.2;
+}
+
+#roomWarsChat .rw-empty-icon {
+  display:block;
+  font-size:29px;
+  margin-bottom:12px;
+}
+
+#roomWarsChat .rw-status {
+  margin-top:17px;
+  font-size:12px;
+  text-align:center;
+}
+
+#roomWarsChat .rw-form {
+  padding:19px;
+  border-radius:19px;
+  background:#101e33;
+  border:1px solid #344b6c;
+}
+
+#roomWarsChat .rw-form h3 {
+  font-size:17px;
+  margin-bottom:12px;
+}
+
+#roomWarsChat .rw-form button {
+  min-height:46px;
+  border-radius:13px;
+}
+
+#roomWarsChat .rw-members {
+  border-radius:15px;
+  background:#0a1526;
+}
+
+#roomWarsChat .rw-chat-top {
+  padding:8px 0 17px;
+}
+
+#roomWarsChat .rw-chat-top button {
+  width:auto;
+  min-width:65px;
+  height:43px;
+  padding:0 14px;
+}
+
+#roomWarsChat #rwChatMessages {
+  border-radius:20px;
+  background:#081321;
+  border:1px solid #293e5d;
+  padding:17px 13px;
+}
+
+#roomWarsChat .rw-message {
+  padding:12px 15px;
+  border-radius:17px 17px 17px 5px;
+  box-shadow:0 3px 10px #0002;
+}
+
+#roomWarsChat .rw-message.mine {
+  background:linear-gradient(135deg,#286dc0,#4556bd);
+  border-radius:17px 17px 5px 17px;
+}
+
+#roomWarsChat .rw-send {
+  gap:10px;
+}
+
+#roomWarsChat .rw-send input {
+  height:52px;
+  border-radius:25px;
+  padding:12px 17px;
+}
+
+#roomWarsChat .rw-send button {
+  width:85px;
+  min-width:85px;
+  height:52px;
+  border-radius:25px;
+}
+
+@media(max-width:420px) {
+  #roomWarsChat {
+    padding:17px;
+    border-radius:22px;
+  }
+
+  #roomWarsChat .rw-actions {
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+  }
+
+  #roomWarsChat .rw-actions button {
+    font-size:12px;
+    padding:10px 5px;
+  }
+}
