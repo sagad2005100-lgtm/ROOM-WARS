@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -6,395 +7,623 @@
   let players = [];
   let conversations = [];
   let participants = [];
-  let busy = false;
+  let latestMessages = {};
+  let inboxFilter = "all";
+  let loadingInbox = false;
+  let sending = false;
+  let creatingGroup = false;
 
   const style = document.createElement("style");
 
   style.textContent = `
     #roomWarsChat {
-      margin:16px 0;
-      color:#f4f7ff;
-      font-family:inherit;
+      direction: rtl;
+      color: #edf3ff;
+      font-family: inherit;
+      margin: 8px 0 20px;
+      width: 100%;
     }
 
-    #roomWarsChat * { box-sizing:border-box; }
-
-    #roomWarsChat .rw-head {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      margin-bottom:18px;
+    #roomWarsChat * {
+      box-sizing: border-box;
     }
 
-    #roomWarsChat .rw-heading {
-      display:flex;
-      align-items:center;
-      gap:11px;
+    #roomWarsChat .rw-shell {
+      overflow: hidden;
+      border: 1px solid #293c5c;
+      border-radius: 22px;
+      background: #0b1424;
+      box-shadow: 0 15px 45px #0004;
     }
 
-    #roomWarsChat .rw-heading-icon {
-      width:46px;
-      height:46px;
-      border-radius:15px;
-      display:grid;
-      place-items:center;
-      background:linear-gradient(135deg,#2879ed,#7048d9);
-      font-size:22px;
+    #roomWarsChat .rw-topbar {
+      padding: 19px 17px 14px;
+      background: linear-gradient(135deg,#182b49,#101b30);
+      border-bottom: 1px solid #293d5b;
     }
 
-    #roomWarsChat h2,
-    #roomWarsChat h3 { margin:0; }
-
-    #roomWarsChat h2 {
-      font-size:20px;
-      font-weight:800;
+    #roomWarsChat .rw-topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
-    #roomWarsChat .rw-subtitle {
-      color:#899bb8;
-      font-size:11px;
-      margin-top:4px;
+    #roomWarsChat .rw-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    #roomWarsChat .rw-brand-icon {
+      width: 45px;
+      height: 45px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(135deg,#3988f3,#7554db);
+      font-size: 21px;
+      box-shadow: 0 5px 17px #347fe044;
+    }
+
+    #roomWarsChat .rw-brand h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    #roomWarsChat .rw-brand p {
+      margin: 5px 0 0;
+      color: #91a8ca;
+      font-size: 11px;
     }
 
     #roomWarsChat button {
-      border:0;
-      border-radius:12px;
-      padding:12px 14px;
-      background:linear-gradient(135deg,#347fe0,#5267dc);
-      color:white;
-      font-weight:700;
-      cursor:pointer;
-      font-size:13px;
-      margin:3px 0;
-      transition:transform .18s,opacity .18s;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      transition: .18s ease;
     }
 
     #roomWarsChat button:active {
-      transform:scale(.97);
+      transform: scale(.97);
     }
 
     #roomWarsChat button:disabled {
-      opacity:.5;
-      cursor:not-allowed;
+      opacity: .5;
+      cursor: not-allowed;
     }
 
-    #roomWarsChat button.secondary {
-      background:#202e45;
-      border:1px solid #344765;
+    #roomWarsChat .rw-icon-btn {
+      width: 42px;
+      height: 42px;
+      border: 1px solid #3a5276;
+      border-radius: 13px;
+      background: #213755;
+      color: #e3edff;
+      font-size: 19px;
     }
 
-    #roomWarsChat input,
-    #roomWarsChat select {
-      width:100%;
-      padding:13px;
-      margin:7px 0;
-      border-radius:12px;
-      border:1px solid #2c405e;
-      background:#0b1425;
-      color:white;
-      font-size:14px;
-      outline:none;
+    #roomWarsChat .rw-inbox {
+      padding: 15px;
     }
 
-    #roomWarsChat input:focus,
-    #roomWarsChat select:focus {
-      border-color:#4b91f4;
-      box-shadow:0 0 0 3px #347fe022;
+    #roomWarsChat .rw-welcome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    #roomWarsChat .rw-welcome h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    #roomWarsChat .rw-welcome p {
+      margin: 5px 0 0;
+      color: #8fa3c2;
+      font-size: 11px;
+    }
+
+    #roomWarsChat .rw-new-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 15px;
+    }
+
+    #roomWarsChat .rw-primary-btn,
+    #roomWarsChat .rw-secondary-btn {
+      min-height: 46px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      color: white;
+      font-size: 12px;
+    }
+
+    #roomWarsChat .rw-primary-btn {
+      background: linear-gradient(135deg,#347fe9,#6559d9);
+      box-shadow: 0 5px 15px #347fe933;
+    }
+
+    #roomWarsChat .rw-secondary-btn {
+      background: #1b2d48;
+      border: 1px solid #344c70;
     }
 
     #roomWarsChat .rw-search {
-      position:relative;
-      margin:14px 0;
+      position: relative;
+      margin: 13px 0;
+    }
+
+    #roomWarsChat .rw-search span {
+      position: absolute;
+      right: 15px;
+      top: 13px;
+      color: #91a8ca;
+      font-size: 18px;
     }
 
     #roomWarsChat .rw-search input {
-      padding-right:42px;
-      background:#101d31;
+      width: 100%;
+      height: 45px;
+      padding: 10px 43px 10px 13px;
+      margin: 0;
+      border: 1px solid #293e5e;
+      border-radius: 14px;
+      outline: none;
+      background: #111f34;
+      color: white;
+      font-size: 13px;
     }
 
-    #roomWarsChat .rw-search-icon {
-      position:absolute;
-      right:15px;
-      top:18px;
-      color:#91a6c8;
-      font-size:17px;
+    #roomWarsChat .rw-search input:focus {
+      border-color: #5598f1;
     }
 
-    #roomWarsChat .rw-actions {
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:9px;
-      margin:12px 0 16px;
+    #roomWarsChat .rw-filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 3px 0 12px;
+      scrollbar-width: none;
     }
 
-    #roomWarsChat .rw-actions button {
-      width:100%;
-      min-height:48px;
+    #roomWarsChat .rw-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    #roomWarsChat .rw-filter {
+      flex: 0 0 auto;
+      padding: 9px 15px;
+      border: 1px solid #2d4261;
+      border-radius: 22px;
+      background: #14243b;
+      color: #a9bbd8;
+      font-size: 11px;
+    }
+
+    #roomWarsChat .rw-filter.active {
+      border-color: #4e8fe4;
+      background: #234a7c;
+      color: white;
+    }
+
+    #roomWarsChat .rw-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 2px 11px;
+      color: #a9bad5;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    #roomWarsChat .rw-count {
+      color: #8098bb;
+      font-size: 10px;
     }
 
     #roomWarsChat .rw-list {
-      display:grid;
-      gap:9px;
-      margin-top:12px;
+      display: grid;
+      gap: 5px;
     }
 
-    #roomWarsChat .rw-item {
-      display:flex;
-      align-items:center;
-      gap:12px;
-      width:100%;
-      text-align:right;
-      padding:13px;
-      border:1px solid #263b59;
-      border-radius:16px;
-      background:linear-gradient(145deg,#111f34,#0c1729);
-      color:white;
-      cursor:pointer;
-      margin:0;
+    #roomWarsChat .rw-conversation {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 10px;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      background: transparent;
+      color: white;
+      text-align: right;
+    }
+
+    #roomWarsChat .rw-conversation:hover {
+      background: #14243a;
+      border-color: #2a4163;
     }
 
     #roomWarsChat .rw-avatar {
-      width:49px;
-      height:49px;
-      min-width:49px;
-      border-radius:50%;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      background:#263f65;
-      color:#d5e7ff;
-      font-size:21px;
-      font-weight:bold;
-      overflow:hidden;
-      border:2px solid #39577f;
+      position: relative;
+      display: flex;
+      flex: 0 0 51px;
+      align-items: center;
+      justify-content: center;
+      width: 51px;
+      height: 51px;
+      overflow: hidden;
+      border: 2px solid #3c5a83;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#294e7b,#554c91);
+      color: #f0f5ff;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    #roomWarsChat .rw-avatar.group {
+      border-radius: 17px;
+      background: linear-gradient(135deg,#246d75,#4952a2);
     }
 
     #roomWarsChat .rw-avatar img {
-      width:100%;
-      height:100%;
-      object-fit:cover;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
-    #roomWarsChat .rw-item-info {
-      min-width:0;
-      flex:1;
+    #roomWarsChat .rw-conversation-info {
+      flex: 1;
+      min-width: 0;
     }
 
-    #roomWarsChat .rw-item-title {
-      font-size:14px;
-      font-weight:800;
-      margin-bottom:6px;
+    #roomWarsChat .rw-conversation-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
     }
 
-    #roomWarsChat .rw-item-sub {
-      font-size:11px;
-      color:#91a3c0;
-      overflow:hidden;
-      text-overflow:ellipsis;
-      white-space:nowrap;
+    #roomWarsChat .rw-conversation-name {
+      overflow: hidden;
+      color: #f1f5ff;
+      font-size: 13px;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    #roomWarsChat .rw-item-arrow {
-      color:#8299bd;
-      font-size:20px;
+    #roomWarsChat .rw-conversation-time {
+      flex: 0 0 auto;
+      color: #8195b4;
+      font-size: 9px;
     }
 
-    #roomWarsChat .rw-section-label {
-      color:#91a3c0;
-      font-size:12px;
-      margin:17px 2px 8px;
+    #roomWarsChat .rw-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
     }
 
-    #roomWarsChat .rw-form {
-      background:#101d31;
-      border:1px solid #2b405f;
-      padding:15px;
-      border-radius:16px;
-      margin:12px 0;
+    #roomWarsChat .rw-preview-text {
+      overflow: hidden;
+      color: #91a3c0;
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    #roomWarsChat .rw-form h3 {
-      font-size:15px;
-      margin-bottom:10px;
-    }
-
-    #roomWarsChat .rw-form p {
-      color:#9aabc5;
-      font-size:12px;
-    }
-
-    #roomWarsChat .rw-form-actions {
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-    }
-
-    #roomWarsChat .rw-members {
-      max-height:220px;
-      overflow-y:auto;
-      border:1px solid #293d5a;
-      border-radius:12px;
-      padding:7px;
-      margin:8px 0;
-    }
-
-    #roomWarsChat .rw-member {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      padding:10px;
-      border-bottom:1px solid #263650;
-      font-size:13px;
-    }
-
-    #roomWarsChat .rw-member:last-child {
-      border:0;
-    }
-
-    #roomWarsChat .rw-member input {
-      width:18px;
-      height:18px;
-      margin:0;
-      accent-color:#438cf0;
-    }
-
-    #roomWarsChat .rw-chat-top {
-      display:flex;
-      align-items:center;
-      gap:11px;
-      padding:5px 0 14px;
-      border-bottom:1px solid #293b5a;
-    }
-
-    #roomWarsChat .rw-chat-top button {
-      min-width:65px;
-      margin:0;
-    }
-
-    #roomWarsChat .rw-chat-person {
-      min-width:0;
-      flex:1;
-    }
-
-    #roomWarsChat .rw-chat-person h3 {
-      font-size:15px;
-      overflow:hidden;
-      text-overflow:ellipsis;
-      white-space:nowrap;
-    }
-
-    #roomWarsChat .rw-chat-person p {
-      color:#8fa3c3;
-      font-size:11px;
-      margin:4px 0 0;
-    }
-
-    #rwChatMessages {
-      height:min(55vh,480px);
-      min-height:300px;
-      overflow-y:auto;
-      padding:14px 10px;
-      background:#091321;
-      border:1px solid #263a57;
-      border-radius:16px;
-      margin:13px 0;
-      display:flex;
-      flex-direction:column;
-      scroll-behavior:smooth;
-    }
-
-    #roomWarsChat .rw-message {
-      max-width:84%;
-      width:max-content;
-      background:#1a2a43;
-      padding:10px 13px;
-      border-radius:15px 15px 15px 5px;
-      margin:6px 0;
-      overflow-wrap:anywhere;
-      line-height:1.8;
-      font-size:14px;
-      white-space:pre-wrap;
-    }
-
-    #roomWarsChat .rw-message.mine {
-      background:linear-gradient(135deg,#225c9d,#314f9d);
-      margin-right:auto;
-      border-radius:15px 15px 5px 15px;
-    }
-
-    #roomWarsChat .rw-sender {
-      color:#9ccaff;
-      font-size:11px;
-      font-weight:bold;
-      margin-bottom:4px;
-    }
-
-    #roomWarsChat .rw-time {
-      color:#a2b2ca;
-      font-size:10px;
-      margin-top:5px;
-      text-align:left;
-    }
-
-    #roomWarsChat .rw-send {
-      display:flex;
-      gap:8px;
-      align-items:center;
-      padding:5px 0;
-    }
-
-    #roomWarsChat .rw-send input {
-      flex:1;
-      min-width:0;
-      margin:0;
-      border-radius:25px;
-      padding:13px 16px;
-    }
-
-    #roomWarsChat .rw-send button {
-      min-width:75px;
-      margin:0;
-      border-radius:25px;
-    }
-
-    #roomWarsChat .rw-status {
-      color:#f2c66d;
-      font-size:12px;
-      min-height:22px;
-      line-height:1.7;
-      margin-top:9px;
-      overflow-wrap:anywhere;
+    #roomWarsChat .rw-kind {
+      flex: 0 0 auto;
+      color: #7da9e6;
+      font-size: 9px;
     }
 
     #roomWarsChat .rw-empty {
-      color:#91a0bb;
-      text-align:center;
-      padding:35px 12px;
-      font-size:13px;
-      line-height:2;
-      background:#101d30;
-      border:1px dashed #314766;
-      border-radius:15px;
+      padding: 35px 15px;
+      border: 1px dashed #344968;
+      border-radius: 17px;
+      background: #101d30;
+      text-align: center;
+    }
+
+    #roomWarsChat .rw-empty-icon {
+      margin-bottom: 12px;
+      font-size: 34px;
+    }
+
+    #roomWarsChat .rw-empty h3 {
+      margin: 0 0 7px;
+      color: #e5edfc;
+      font-size: 14px;
+    }
+
+    #roomWarsChat .rw-empty p {
+      margin: 0;
+      color: #8da1c1;
+      font-size: 11px;
+      line-height: 1.9;
+    }
+
+    #roomWarsChat .rw-form {
+      margin: 12px 0;
+      padding: 16px;
+      border: 1px solid #304968;
+      border-radius: 17px;
+      background: #122139;
+    }
+
+    #roomWarsChat .rw-form h3 {
+      margin: 0 0 7px;
+      font-size: 15px;
+    }
+
+    #roomWarsChat .rw-form p {
+      color: #9aacc8;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    #roomWarsChat .rw-form input,
+    #roomWarsChat .rw-form select {
+      width: 100%;
+      min-height: 45px;
+      margin: 7px 0;
+      padding: 11px;
+      border: 1px solid #354d70;
+      border-radius: 11px;
+      outline: none;
+      background: #0b1729;
+      color: white;
+      font-size: 13px;
+    }
+
+    #roomWarsChat .rw-form input:focus,
+    #roomWarsChat .rw-form select:focus {
+      border-color: #5598f1;
+    }
+
+    #roomWarsChat .rw-member-list {
+      max-height: 210px;
+      overflow-y: auto;
+      margin: 9px 0;
+      padding: 6px;
+      border: 1px solid #304664;
+      border-radius: 12px;
+      background: #0b1729;
+    }
+
+    #roomWarsChat .rw-member {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-bottom: 1px solid #243954;
+      color: #dbe7fa;
+      font-size: 12px;
+    }
+
+    #roomWarsChat .rw-member:last-child {
+      border: 0;
+    }
+
+    #roomWarsChat .rw-member input {
+      width: 18px;
+      min-height: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #4b91ef;
+    }
+
+    #roomWarsChat .rw-form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    #roomWarsChat .rw-form-actions button {
+      flex: 1;
+    }
+
+    #roomWarsChat .rw-chat {
+      background: #0b1424;
+    }
+
+    #roomWarsChat .rw-chat-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px;
+      border-bottom: 1px solid #293e5d;
+      background: #14243b;
+    }
+
+    #roomWarsChat .rw-back {
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #354d70;
+      border-radius: 12px;
+      background: #203754;
+      color: white;
+      font-size: 18px;
+    }
+
+    #roomWarsChat .rw-chat-title {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #roomWarsChat .rw-chat-title h3 {
+      overflow: hidden;
+      margin: 0;
+      font-size: 13px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #roomWarsChat .rw-chat-title p {
+      margin: 5px 0 0;
+      color: #91a9cb;
+      font-size: 10px;
+    }
+
+    #roomWarsChat .rw-chat-tools {
+      display: flex;
+      gap: 6px;
+    }
+
+    #roomWarsChat .rw-chat-tools button {
+      width: 35px;
+      height: 35px;
+      border: 1px solid #344b6d;
+      border-radius: 11px;
+      background: #1e3452;
+      color: white;
+      font-size: 15px;
+    }
+
+    #roomWarsChat .rw-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: min(58vh,520px);
+      min-height: 320px;
+      overflow-y: auto;
+      padding: 16px 12px;
+      background:
+        radial-gradient(circle at 15% 10%,#1a2c451c,transparent 35%),
+        #0a1423;
+      scroll-behavior: smooth;
+    }
+
+    #roomWarsChat .rw-day {
+      align-self: center;
+      margin: 5px 0 10px;
+      padding: 6px 12px;
+      border: 1px solid #293e5d;
+      border-radius: 20px;
+      background: #17283f;
+      color: #a7bad7;
+      font-size: 10px;
+    }
+
+    #roomWarsChat .rw-bubble {
+      max-width: 84%;
+      width: fit-content;
+      padding: 10px 13px;
+      border: 1px solid #2a405f;
+      border-radius: 16px 16px 16px 5px;
+      background: #192a43;
+      color: #eef4ff;
+      font-size: 13px;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    #roomWarsChat .rw-bubble.mine {
+      align-self: flex-start;
+      border-color: #3765a0;
+      border-radius: 16px 16px 5px 16px;
+      background: linear-gradient(135deg,#24558b,#344c91);
+    }
+
+    #roomWarsChat .rw-sender {
+      margin-bottom: 4px;
+      color: #9dc9ff;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    #roomWarsChat .rw-message-time {
+      margin-top: 4px;
+      color: #a6bad7;
+      font-size: 9px;
+      text-align: left;
+    }
+
+    #roomWarsChat .rw-chat-empty {
+      align-self: center;
+      margin: auto;
+      color: #93a6c3;
+      font-size: 12px;
+      line-height: 2;
+      text-align: center;
+    }
+
+    #roomWarsChat .rw-composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid #283e5c;
+      background: #111f34;
+    }
+
+    #roomWarsChat .rw-composer input {
+      flex: 1;
+      width: 0;
+      min-width: 0;
+      height: 45px;
+      margin: 0;
+      padding: 10px 15px;
+      border: 1px solid #344b6b;
+      border-radius: 25px;
+      outline: none;
+      background: #0b1628;
+      color: white;
+      font-size: 13px;
+    }
+
+    #roomWarsChat .rw-composer input:focus {
+      border-color: #5598f1;
+    }
+
+    #roomWarsChat .rw-send {
+      flex: 0 0 45px;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#3989ed,#6357d8);
+      color: white;
+      font-size: 17px;
+    }
+
+    #roomWarsChat .rw-status {
+      min-height: 25px;
+      padding: 5px 13px 8px;
+      color: #e5bd6c;
+      font-size: 10px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
     }
 
     #roomWarsChat .rw-hidden {
-      display:none !important;
+      display: none !important;
     }
 
-    @media(max-width:390px) {
-      #roomWarsChat .rw-actions {
-        grid-template-columns:1fr;
-      }
-
-      #roomWarsChat .rw-item {
-        padding:11px;
+    @media (max-width: 390px) {
+      #roomWarsChat .rw-inbox {
+        padding: 11px;
       }
 
       #roomWarsChat .rw-avatar {
-        width:44px;
-        height:44px;
-        min-width:44px;
+        flex-basis: 46px;
+        width: 46px;
+        height: 46px;
+      }
+
+      #roomWarsChat .rw-bubble {
+        max-width: 90%;
       }
     }
   `;
@@ -408,9 +637,7 @@
       node.textContent = String(text);
     }
 
-    if (className) {
-      node.className = className;
-    }
+    if (className) node.className = className;
 
     return node;
   }
@@ -419,161 +646,249 @@
   panel.id = "roomWarsChat";
   panel.className = "panel hidden";
 
-  const header = el("div", undefined, "rw-head");
-  const heading = el("div", undefined, "rw-heading");
+  const shell = el("div", undefined, "rw-shell");
 
-  heading.appendChild(
-    el("div", "💬", "rw-heading-icon")
+  const topbar = el("div", undefined, "rw-topbar");
+  const topLine = el("div", undefined, "rw-topline");
+  const brand = el("div", undefined, "rw-brand");
+
+  brand.appendChild(el("div", "💬", "rw-brand-icon"));
+
+  const brandText = el("div");
+  brandText.appendChild(el("h2", "ROOM WARS"));
+  brandText.appendChild(
+    el("p", "مركز التواصل بين اللاعبين", "")
   );
 
-  const headingText = el("div");
-  headingText.appendChild(el("h2", "الرسائل"));
+  brand.appendChild(brandText);
 
-  headingText.appendChild(
-    el("div", "تواصل مع اللاعبين والمجموعات", "rw-subtitle")
-  );
-
-  heading.appendChild(headingText);
-
-  const refreshBtn = el("button", "↻", "secondary");
+  const refreshBtn = el("button", "↻", "rw-icon-btn");
+  refreshBtn.type = "button";
   refreshBtn.title = "تحديث المحادثات";
 
-  header.append(heading, refreshBtn);
-  panel.appendChild(header);
+  topLine.append(brand, refreshBtn);
+  topbar.appendChild(topLine);
 
-  const inboxView = el("div");
+  shell.appendChild(topbar);
 
-  const actions = el("div", undefined, "rw-actions");
+  const inboxView = el("div", undefined, "rw-inbox");
 
-  const newDirectBtn = el("button", "✉️ رسالة خاصة");
-  const newGroupBtn = el("button", "👥 إنشاء مجموعة");
+  const welcome = el("div", undefined, "rw-welcome");
+  const welcomeText = el("div");
+
+  welcomeText.appendChild(el("h3", "رسائلك"));
+  welcomeText.appendChild(
+    el("p", "محادثاتك الخاصة ومجموعاتك في مكان واحد")
+  );
+
+  welcome.appendChild(welcomeText);
+  inboxView.appendChild(welcome);
+
+  const actions = el("div", undefined, "rw-new-actions");
+
+  const newDirectBtn = el(
+    "button",
+    "✉️ رسالة خاصة",
+    "rw-primary-btn"
+  );
+
+  const newGroupBtn = el(
+    "button",
+    "👥 مجموعة جديدة",
+    "rw-secondary-btn"
+  );
 
   actions.append(newDirectBtn, newGroupBtn);
   inboxView.appendChild(actions);
 
   const directForm = el("div", undefined, "rw-form rw-hidden");
 
+  directForm.appendChild(el("h3", "بدء محادثة خاصة"));
   directForm.appendChild(
-    el("h3", "✉️ محادثة خاصة")
-  );
-
-  directForm.appendChild(
-    el("p", "اختر اللاعب الذي تريد بدء محادثة معه.")
+    el("p", "اختر اللاعب الذي تريد مراسلته.")
   );
 
   const directSelect = el("select");
+  directSelect.appendChild(el("option", "اختر اللاعب"));
+  directSelect.options[0].value = "";
 
-  const directPlaceholder = el("option", "اختر اللاعب");
-  directPlaceholder.value = "";
-
-  directSelect.appendChild(directPlaceholder);
   directForm.appendChild(directSelect);
 
-  const directFormActions = el("div", undefined, "rw-form-actions");
+  const directActions = el("div", undefined, "rw-form-actions");
 
-  const directOpenBtn = el("button", "فتح المحادثة");
-  const directCancelBtn = el("button", "إلغاء", "secondary");
+  const directOpenBtn = el(
+    "button",
+    "فتح المحادثة",
+    "rw-primary-btn"
+  );
 
-  directFormActions.append(directOpenBtn, directCancelBtn);
-  directForm.appendChild(directFormActions);
+  const directCancelBtn = el(
+    "button",
+    "إلغاء",
+    "rw-secondary-btn"
+  );
+
+  directActions.append(directOpenBtn, directCancelBtn);
+  directForm.appendChild(directActions);
 
   inboxView.appendChild(directForm);
 
   const groupForm = el("div", undefined, "rw-form rw-hidden");
 
+  groupForm.appendChild(el("h3", "إنشاء مجموعة خاصة"));
   groupForm.appendChild(
-    el("h3", "👥 إنشاء مجموعة جديدة")
-  );
-
-  groupForm.appendChild(
-    el("p", "أنشئ مجموعة خاصة وتواصل مع اللاعبين الذين تختارهم.")
+    el("p", "أنشئ مساحة خاصة واجمع اللاعبين الذين تريدهم.")
   );
 
   const groupName = el("input");
   groupName.placeholder = "اسم المجموعة";
   groupName.maxLength = 60;
 
-  groupForm.appendChild(groupName);
-
   const groupAvatar = el("input");
   groupAvatar.placeholder = "رابط صورة المجموعة (اختياري)";
 
-  groupForm.appendChild(groupAvatar);
+  groupForm.append(groupName, groupAvatar);
 
   groupForm.appendChild(
-    el("p", "حدد أعضاء المجموعة:")
+    el("p", "اختر أعضاء المجموعة:")
   );
 
-  const memberList = el("div", undefined, "rw-members");
+  const memberList = el("div", undefined, "rw-member-list");
   groupForm.appendChild(memberList);
 
-  const groupFormActions = el("div", undefined, "rw-form-actions");
+  const groupActions = el("div", undefined, "rw-form-actions");
 
-  const createGroupBtn = el("button", "إنشاء المجموعة");
-  const cancelGroupBtn = el("button", "إلغاء", "secondary");
-
-  groupFormActions.append(createGroupBtn, cancelGroupBtn);
-  groupForm.appendChild(groupFormActions);
-
-  inboxView.appendChild(groupForm);
-
-  const searchBox = el("div", undefined, "rw-search");
-
-  searchBox.appendChild(
-    el("span", "⌕", "rw-search-icon")
+  const createGroupBtn = el(
+    "button",
+    "إنشاء المجموعة",
+    "rw-primary-btn"
   );
+
+  const cancelGroupBtn = el(
+    "button",
+    "إلغاء",
+    "rw-secondary-btn"
+  );
+
+  groupActions.append(createGroupBtn, cancelGroupBtn);
+  groupForm.appendChild(groupActions);
+
+  inboxView.append(directForm, groupForm);
+
+  const search = el("div", undefined, "rw-search");
+  search.appendChild(el("span", "⌕"));
 
   const searchInput = el("input");
-  searchInput.placeholder = "ابحث عن محادثة...";
+  searchInput.placeholder = "ابحث عن لاعب أو مجموعة...";
   searchInput.autocomplete = "off";
 
-  searchBox.appendChild(searchInput);
-  inboxView.appendChild(searchBox);
+  search.appendChild(searchInput);
+  inboxView.appendChild(search);
 
-  inboxView.appendChild(
-    el("div", "محادثاتك", "rw-section-label")
-  );
+  const filters = el("div", undefined, "rw-filters");
+
+  const filterButtons = [
+    ["all", "الكل"],
+    ["direct", "الرسائل الخاصة"],
+    ["group", "المجموعات"]
+  ];
+
+  filterButtons.forEach(([value, label]) => {
+    const button = el(
+      "button",
+      label,
+      "rw-filter" + (value === "all" ? " active" : "")
+    );
+
+    button.type = "button";
+    button.addEventListener("click", () => {
+      inboxFilter = value;
+
+      filters.querySelectorAll("button").forEach(item => {
+        item.classList.toggle(
+          "active",
+          item.dataset.filter === value
+        );
+      });
+
+      button.dataset.filter = value;
+      renderInbox();
+    });
+
+    button.dataset.filter = value;
+    filters.appendChild(button);
+  });
+
+  inboxView.appendChild(filters);
+
+  const listTitle = el("div", undefined, "rw-section-title");
+  listTitle.appendChild(el("span", "قائمة المحادثات"));
+
+  const conversationCount = el("span", "0", "rw-count");
+  listTitle.appendChild(conversationCount);
+
+  inboxView.appendChild(listTitle);
 
   const inboxList = el("div", undefined, "rw-list");
   inboxView.appendChild(inboxList);
 
-  const chatView = el("div", undefined, "rw-hidden");
+  const chatView = el("div", undefined, "rw-chat rw-hidden");
 
-  const chatTop = el("div", undefined, "rw-chat-top");
+  const chatHead = el("div", undefined, "rw-chat-head");
 
-  const backBtn = el("button", "رجوع", "secondary");
+  const backBtn = el("button", "‹", "rw-back");
+  backBtn.type = "button";
+  backBtn.title = "رجوع إلى المحادثات";
 
-  const chatPerson = el("div", undefined, "rw-chat-person");
+  const chatAvatar = el("div", "👤", "rw-avatar");
 
+  const chatTitleBox = el("div", undefined, "rw-chat-title");
   const chatTitle = el("h3", "المحادثة");
   const chatSubtitle = el("p", "محادثة خاصة");
 
-  chatPerson.append(chatTitle, chatSubtitle);
-  chatTop.append(backBtn, chatPerson);
+  chatTitleBox.append(chatTitle, chatSubtitle);
 
-  chatView.appendChild(chatTop);
+  const chatTools = el("div", undefined, "rw-chat-tools");
 
-  const messages = el("div");
+  const chatRefresh = el("button", "↻");
+  chatRefresh.type = "button";
+  chatRefresh.title = "تحديث الرسائل";
+
+  chatTools.appendChild(chatRefresh);
+
+  chatHead.append(
+    backBtn,
+    chatAvatar,
+    chatTitleBox,
+    chatTools
+  );
+
+  chatView.appendChild(chatHead);
+
+  const messages = el("div", undefined, "rw-messages");
   messages.id = "rwChatMessages";
 
   chatView.appendChild(messages);
 
-  const sendRow = el("div", undefined, "rw-send");
+  const composer = el("div", undefined, "rw-composer");
 
   const messageInput = el("input");
-  messageInput.placeholder = "اكتب رسالتك...";
+  messageInput.placeholder = "اكتب رسالة...";
   messageInput.maxLength = 2000;
   messageInput.autocomplete = "off";
 
-  const sendBtn = el("button", "إرسال");
+  const sendBtn = el("button", "➤", "rw-send");
+  sendBtn.type = "button";
+  sendBtn.title = "إرسال الرسالة";
 
-  sendRow.append(messageInput, sendBtn);
-  chatView.appendChild(sendRow);
+  composer.append(messageInput, sendBtn);
+  chatView.appendChild(composer);
 
-  panel.append(inboxView, chatView);
+  shell.append(inboxView, chatView);
 
   const status = el("div", undefined, "rw-status");
-  panel.appendChild(status);
+
+  panel.append(shell, status);
 
   const accountSection = document.querySelector(".auth-card");
 
@@ -585,630 +900,22 @@
     status.textContent = message || "";
   }
 
-  function closeRealtime() {
-    if (realtimeChannel && typeof client !== "undefined") {
-      client.removeChannel(realtimeChannel);
-      realtimeChannel = null;
-    }
-  }
-
   function currentUserId() {
-    return currentSession && currentSession.user
+    return typeof currentSession !== "undefined" &&
+      currentSession &&
+      currentSession.user
       ? currentSession.user.id
       : null;
   }
 
+  function getClient() {
+    if (typeof client === "undefined" || !client) {
+      throw new Error("تعذر الاتصال بالخادم.");
+    }
+
+    return client;
+  }
+
   function playerName(userId) {
-    const player = players.find(p => p.user_id === userId);
-
-    return player
-      ? player.player_name
-      : "لاعب";
-  }
-
-  function showInbox() {
-    closeRealtime();
-
-    conversationId = null;
-
-    chatView.classList.add("rw-hidden");
-    inboxView.classList.remove("rw-hidden");
-
-    messages.replaceChildren();
-    messageInput.value = "";
-
-    setStatus("");
-  }
-
-  function showChatPanel(session) {
-    const loggedIn = !!session;
-
-    panel.classList.toggle("hidden", !loggedIn);
-
-    if (!loggedIn) {
-      closeRealtime();
-
-      conversationId = null;
-
-      messages.replaceChildren();
-      inboxList.replaceChildren();
-
-      return;
-    }
-
-    loadInbox().catch(error => {
-      setStatus("تعذر تحميل الرسائل: " + error.message);
-    });
-  }
-
-  async function loadPlayers() {
-    const { data, error } = await client
-      .from("players")
-      .select("user_id,player_name,room_id")
-      .order("player_name");
-
-    if (error) throw error;
-
-    players = (data || []).filter(
-      p => p.user_id !== currentUserId()
-    );
-
-    directSelect.replaceChildren();
-
-    const placeholder = el("option", "اختر اللاعب");
-    placeholder.value = "";
-
-    directSelect.appendChild(placeholder);
-
-    players.forEach(player => {
-      const option = el(
-        "option",
-        player.player_name + " — الغرفة " + player.room_id
-      );
-
-      option.value = player.user_id;
-
-      directSelect.appendChild(option);
-    });
-
-    memberList.replaceChildren();
-
-    if (!players.length) {
-      memberList.appendChild(
-        el("div", "لا يوجد لاعبون آخرون حالياً.", "rw-empty")
-      );
-
-      return;
-    }
-
-    players.forEach(player => {
-      const label = el("label", undefined, "rw-member");
-
-      const checkbox = el("input");
-      checkbox.type = "checkbox";
-      checkbox.value = player.user_id;
-
-      label.append(
-        checkbox,
-        el(
-          "span",
-          player.player_name + " — الغرفة " + player.room_id
-        )
-      );
-
-      memberList.appendChild(label);
-    });
-  }
-
-  async function loadInbox() {
-    if (!currentUserId()) return;
-
-    setStatus("جارٍ تحميل المحادثات...");
-
-    await loadPlayers();
-
-    const { data: myMemberships, error: membershipError } =
-      await client
-        .from("chat_participants")
-        .select("conversation_id,user_id,member_role")
-        .eq("user_id", currentUserId());
-
-    if (membershipError) throw membershipError;
-
-    const ids = [...new Set(
-      (myMemberships || []).map(p => p.conversation_id)
-    )];
-
-    if (!ids.length) {
-      conversations = [];
-      participants = [];
-
-      renderInbox();
-
-      setStatus(
-        "لا توجد محادثات بعد. ابدأ رسالة أو أنشئ مجموعة."
-      );
-
-      return;
-    }
-
-    const { data: chats, error: chatsError } = await client
-      .from("chat_conversations")
-      .select(
-        "id,kind,title,owner_id,avatar_url,created_at,direct_user_low,direct_user_high"
-      )
-      .in("id", ids)
-      .in("kind", ["direct", "group"])
-      .order("created_at", { ascending: false });
-
-    if (chatsError) throw chatsError;
-
-    conversations = chats || [];
-
-    if (!conversations.length) {
-      participants = [];
-      renderInbox();
-      setStatus("لا توجد محادثات حالياً.");
-      return;
-    }
-
-    const { data: allMembers, error: membersError } = await client
-      .from("chat_participants")
-      .select("conversation_id,user_id,member_role")
-      .in(
-        "conversation_id",
-        conversations.map(c => c.id)
-      );
-
-    if (membersError) throw membersError;
-
-    participants = allMembers || [];
-
-    renderInbox();
-    setStatus("");
-  }
-
-  function conversationDisplayName(chat) {
-    if (chat.kind === "group") {
-      return chat.title || "مجموعة جديدة";
-    }
-
-    const other = participants.find(
-      p =>
-        p.conversation_id === chat.id &&
-        p.user_id !== currentUserId()
-    );
-
-    return other
-      ? playerName(other.user_id)
-      : "محادثة خاصة";
-  }
-
-  function renderInbox() {
-    inboxList.replaceChildren();
-
-    const term = searchInput.value.trim().toLowerCase();
-
-    const filtered = conversations.filter(chat => {
-      const name = conversationDisplayName(chat);
-
-      return name.toLowerCase().includes(term);
-    });
-
-    if (!filtered.length) {
-      const emptyText = term
-        ? "لم يتم العثور على محادثة بهذا الاسم."
-        : "ما عندك محادثات حالياً. ابدأ رسالة خاصة أو أنشئ مجموعة.";
-
-      const empty = el("div", undefined, "rw-empty");
-
-      empty.appendChild(
-        el("span", "💬", "rw-empty-icon")
-      );
-
-      empty.appendChild(el("div", emptyText));
-
-      inboxList.appendChild(empty);
-
-      return;
-    }
-
-    filtered.forEach(chat => {
-      const name = conversationDisplayName(chat);
-
-      const item = el("button", undefined, "rw-item");
-
-      const avatar = el("div", undefined, "rw-avatar");
-
-      if (chat.avatar_url) {
-        const img = document.createElement("img");
-
-        img.src = chat.avatar_url;
-        img.alt = "";
-
-        img.onerror = () => {
-          avatar.textContent =
-            chat.kind === "group" ? "👥" : "👤";
-        };
-
-        avatar.appendChild(img);
-      } else {
-        avatar.textContent =
-          chat.kind === "group" ? "👥" : "👤";
-      }
-
-      const info = el("div", undefined, "rw-item-info");
-
-      info.appendChild(
-        el("div", name, "rw-item-title")
-      );
-
-      const count = participants.filter(
-        p => p.conversation_id === chat.id
-      ).length;
-
-      const subtitle = chat.kind === "group"
-        ? "مجموعة خاصة • " + count + " أعضاء"
-        : "محادثة خاصة";
-
-      info.appendChild(
-        el("div", subtitle, "rw-item-sub")
-      );
-
-      item.append(
-        avatar,
-        info,
-        el("span", "‹", "rw-item-arrow")
-      );
-
-      item.addEventListener("click", () => {
-        openConversation(chat.id, name).catch(error => {
-          setStatus("تعذر فتح المحادثة: " + error.message);
-        });
-      });
-
-      inboxList.appendChild(item);
-    });
-  }
-
-  async function openConversation(id, title) {
-    if (!id) return;
-
-    closeRealtime();
-
-    conversationId = id;
-
-    inboxView.classList.add("rw-hidden");
-    chatView.classList.remove("rw-hidden");
-
-    chatTitle.textContent = title;
-
-    const chat = conversations.find(c => c.id === id);
-
-    chatSubtitle.textContent =
-      chat && chat.kind === "group"
-        ? "مجموعة خاصة"
-        : "محادثة خاصة";
-
-    messages.replaceChildren();
-
-    setStatus("جارٍ تحميل الرسائل...");
-
-    await loadMessages();
-
-    if (conversationId !== id) return;
-
-    realtimeChannel = client
-      .channel("rw-chat-" + id)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "chat_messages",
-          filter: "conversation_id=eq." + id
-        },
-        () => {
-          if (conversationId === id) {
-            loadMessages().catch(error => {
-              setStatus("تعذر تحديث الرسائل: " + error.message);
-            });
-          }
-        }
-      )
-            .subscribe(state => {
-        if (state === "SUBSCRIBED") {
-          setStatus("متصل — المحادثة محدثة مباشرة.");
-        } else if (
-          state === "CHANNEL_ERROR" ||
-          state === "TIMED_OUT"
-        ) {
-          setStatus("تعذر الاتصال المباشر. حاول تحديث المحادثة.");
-        }
-      });
-  }
-
-  async function loadMessages() {
-    if (!conversationId) return;
-
-    const id = conversationId;
-
-    const { data, error } = await client
-      .from("chat_messages")
-      .select("id,sender_id,body,created_at")
-      .eq("conversation_id", id)
-      .order("created_at", { ascending: true })
-      .limit(100);
-
-    if (error) throw error;
-    if (id !== conversationId) return;
-
-    messages.replaceChildren();
-
-    if (!data || !data.length) {
-      messages.appendChild(
-        el("div", "ابدأ المحادثة بإرسال أول رسالة 👋", "rw-empty")
-      );
-      return;
-    }
-
-    data.forEach(msg => {
-      const mine = msg.sender_id === currentUserId();
-
-      const bubble = el(
-        "div",
-        undefined,
-        "rw-message" + (mine ? " mine" : "")
-      );
-
-      if (!mine) {
-        bubble.appendChild(
-          el("div", playerName(msg.sender_id), "rw-sender")
-        );
-      }
-
-      bubble.appendChild(el("div", msg.body));
-
-      const time = new Date(msg.created_at);
-
-      bubble.appendChild(
-        el("div", time.toLocaleString("ar-IQ"), "rw-time")
-      );
-
-      messages.appendChild(bubble);
-    });
-
-    messages.scrollTop = messages.scrollHeight;
-  }
-
-  async function openDirectChat() {
-    const otherId = directSelect.value;
-
-    if (!otherId) {
-      setStatus("اختر لاعباً أولاً.");
-      return;
-    }
-
-    setStatus("جارٍ فتح المحادثة الخاصة...");
-    directOpenBtn.disabled = true;
-
-    try {
-      const { data, error } = await client.rpc(
-        "create_or_get_direct_chat",
-        {
-          p_other_user_id: otherId
-        }
-      );
-
-      if (error) throw error;
-
-      const name = playerName(otherId);
-
-      directForm.classList.add("rw-hidden");
-
-      await loadInbox();
-      await openConversation(data, name);
-
-    } catch (error) {
-      setStatus("تعذر فتح المحادثة: " + error.message);
-
-    } finally {
-      directOpenBtn.disabled = false;
-    }
-  }
-
-  async function createGroup() {
-    if (busy) return;
-
-    const title = groupName.value.trim();
-    const avatarUrl = groupAvatar.value.trim();
-
-    const selectedIds = Array.from(
-      memberList.querySelectorAll(
-        'input[type="checkbox"]:checked'
-      )
-    ).map(input => input.value);
-
-    if (title.length < 2) {
-      setStatus("اكتب اسم المجموعة، ويجب أن يكون حرفين على الأقل.");
-      return;
-    }
-
-    if (!selectedIds.length) {
-      setStatus("اختر لاعباً واحداً على الأقل.");
-      return;
-    }
-
-    if (avatarUrl && !/^https?:\/\/\S+$/i.test(avatarUrl)) {
-      setStatus("رابط الصورة غير صحيح.");
-      return;
-    }
-
-    busy = true;
-    createGroupBtn.disabled = true;
-
-    setStatus("جارٍ إنشاء المجموعة...");
-
-    try {
-      const { data, error } = await client.rpc(
-        "create_group_chat",
-        {
-          p_title: title,
-          p_member_ids: selectedIds,
-          p_avatar_url: avatarUrl || null
-        }
-      );
-
-      if (error) throw error;
-
-      groupName.value = "";
-      groupAvatar.value = "";
-
-      memberList
-        .querySelectorAll('input[type="checkbox"]')
-        .forEach(checkbox => {
-          checkbox.checked = false;
-        });
-
-      groupForm.classList.add("rw-hidden");
-
-      await loadInbox();
-      await openConversation(data, title);
-
-      setStatus("تم إنشاء المجموعة بنجاح.");
-
-    } catch (error) {
-      setStatus("تعذر إنشاء المجموعة: " + error.message);
-
-    } finally {
-      busy = false;
-      createGroupBtn.disabled = false;
-    }
-  }
-
-  async function sendMessage() {
-    if (busy) return;
-
-    if (!conversationId || !currentUserId()) {
-      setStatus("افتح محادثة أولاً.");
-      return;
-    }
-
-    const body = messageInput.value.trim();
-
-    if (!body) return;
-
-    busy = true;
-    sendBtn.disabled = true;
-
-    const activeConversation = conversationId;
-
-    try {
-      const { error } = await client
-        .from("chat_messages")
-        .insert({
-          conversation_id: activeConversation,
-          sender_id: currentUserId(),
-          body: body
-        });
-
-      if (error) throw error;
-
-      messageInput.value = "";
-
-      if (conversationId === activeConversation) {
-        await loadMessages();
-      }
-
-      setStatus("تم إرسال الرسالة.");
-
-    } catch (error) {
-      setStatus("تعذر إرسال الرسالة: " + error.message);
-
-    } finally {
-      busy = false;
-      sendBtn.disabled = false;
-    }
-  }
-
-  newDirectBtn.addEventListener("click", async () => {
-    groupForm.classList.add("rw-hidden");
-    directForm.classList.toggle("rw-hidden");
-
-    if (!directForm.classList.contains("rw-hidden")) {
-      try {
-        await loadPlayers();
-        setStatus("اختر اللاعب الذي تريد مراسلته.");
-      } catch (error) {
-        setStatus(error.message);
-      }
-    }
-  });
-
-  newGroupBtn.addEventListener("click", async () => {
-    directForm.classList.add("rw-hidden");
-    groupForm.classList.toggle("rw-hidden");
-
-    if (!groupForm.classList.contains("rw-hidden")) {
-      try {
-        await loadPlayers();
-        setStatus("حدد أعضاء المجموعة واكتب اسمها.");
-      } catch (error) {
-        setStatus(error.message);
-      }
-    }
-  });
-
-  directOpenBtn.addEventListener("click", openDirectChat);
-
-  directCancelBtn.addEventListener("click", () => {
-    directForm.classList.add("rw-hidden");
-    setStatus("");
-  });
-
-  createGroupBtn.addEventListener("click", createGroup);
-
-  cancelGroupBtn.addEventListener("click", () => {
-    groupForm.classList.add("rw-hidden");
-    setStatus("");
-  });
-
-  backBtn.addEventListener("click", () => {
-    showInbox();
-
-    loadInbox().catch(error => {
-      setStatus(error.message);
-    });
-  });
-
-  refreshBtn.addEventListener("click", () => {
-    if (!currentUserId()) return;
-
-    loadInbox().catch(error => {
-      setStatus(error.message);
-    });
-  });
-
-  searchInput.addEventListener("input", renderInbox);
-
-  sendBtn.addEventListener("click", sendMessage);
-
-  messageInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-      sendMessage();
-    }
-  });
-
-  client.auth.onAuthStateChange((event, session) => {
-    if (session) {
-      showChatPanel(session);
-    } else {
-      showChatPanel(null);
-    }
-  });
-
-  if (currentSession) {
-    showChatPanel(currentSession);
-  }
-
-})();
+    const player = players.find(
+      item => item.user_i
