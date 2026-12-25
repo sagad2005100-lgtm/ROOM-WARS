@@ -438,6 +438,294 @@ setInterval(loadData,20000);
 </script>
 <script src="js/chat.js"></script>
 <script src="js/millionaire.js"></script>
+<style>
+/* ROOM WARS - Mobile App Navigation */
+body {
+  padding-bottom: 100px !important;
+}
+
+#rwAppPages {
+  width: 100%;
+  max-width: 920px;
+  margin: auto;
+  min-height: 65vh;
+}
+
+.rw-page {
+  display: none;
+  animation: rwPageIn .22s ease;
+}
+
+.rw-page.active {
+  display: block;
+}
+
+@keyframes rwPageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#rwBottomNav {
+  position: fixed;
+  z-index: 900;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+  background: #101a2d;
+  border-top: 1px solid #344664;
+  box-shadow: 0 -5px 25px #0008;
+}
+
+#rwBottomNav button {
+  background: transparent;
+  color: #8999b5;
+  border: 0;
+  border-radius: 12px;
+  margin: 0;
+  padding: 8px 1px;
+  min-width: 0;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+#rwBottomNav button .rw-nav-icon {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+#rwBottomNav button.active {
+  background: #203957;
+  color: #80baff;
+}
+
+#rwHomeWelcome {
+  background: linear-gradient(135deg,#172c49,#111a2d);
+  border: 1px solid #344664;
+  border-radius: 18px;
+  padding: 23px 17px;
+  margin: 15px 0;
+  text-align: center;
+}
+
+#rwHomeWelcome h2 {
+  color: #f2c66d;
+  font-size: 25px;
+  margin: 0 0 10px;
+}
+
+#rwHomeWelcome p {
+  color: #aabbd6;
+  line-height: 1.9;
+  font-size: 13px;
+}
+
+#rwHomeWelcome .rw-home-note {
+  background: #0b1425;
+  border-radius: 12px;
+  padding: 13px;
+  margin-top: 15px;
+  color: #dce8fa;
+}
+
+#rwPageTitle {
+  font-size: 21px;
+  color: #e8edf9;
+  margin: 12px 3px 17px;
+}
+
+#rwAppPages .section-title {
+  margin-top: 17px;
+}
+
+#rwAppPages #roomLeaderboard {
+  margin-bottom: 5px;
+}
+
+@media (min-width: 700px) {
+  #rwBottomNav {
+    right: 50%;
+    left: auto;
+    transform: translateX(50%);
+    width: min(100%, 920px);
+    border: 1px solid #344664;
+    border-bottom: 0;
+    border-radius: 17px 17px 0 0;
+  }
+
+  #rwBottomNav button {
+    font-size: 12px;
+  }
+}
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const main = document.querySelector("main.container");
+  if (!main || document.getElementById("rwBottomNav")) return;
+
+  const auth = main.querySelector(".auth-card");
+  const header = main.querySelector("header");
+  const challenges = document.getElementById("myGame");
+  const ranking = document.getElementById("roomLeaderboard")?.closest(".panel");
+  const founder = document.getElementById("founderRoom");
+  const rooms = document.getElementById("roomsGrid");
+  const status = document.getElementById("status");
+
+  if (!auth || !header || !challenges || !ranking || !founder || !rooms) {
+    console.error("ROOM WARS navigation: required sections not found.");
+    return;
+  }
+
+  const founderTitle = founder.previousElementSibling;
+  const roomsTitle = rooms.previousElementSibling;
+
+  const pages = document.createElement("div");
+  pages.id = "rwAppPages";
+
+  const definitions = [
+    ["home", "الرئيسية", "🏠"],
+    ["rooms", "الغرف", "🚪"],
+    ["challenges", "التحديات", "🎮"],
+    ["messages", "الرسائل", "💬"],
+    ["ranking", "الترتيب", "🏆"],
+    ["account", "حسابي", "👤"]
+  ];
+
+  const pageElements = {};
+
+  definitions.forEach(([id]) => {
+    const page = document.createElement("section");
+    page.className = "rw-page";
+    page.id = "rwPage_" + id;
+    pages.appendChild(page);
+    pageElements[id] = page;
+  });
+
+  main.insertBefore(pages, header);
+
+  // الصفحة الرئيسية
+  pageElements.home.appendChild(header);
+
+  const welcome = document.createElement("div");
+  welcome.id = "rwHomeWelcome";
+  welcome.innerHTML = `
+    <h2>⚔️ ROOM WARS</h2>
+    <p>مرحباً بك في عالم التحديات والمنافسة!</p>
+    <div class="rw-home-note">
+      🔥 نافس اللاعبين، اجمع النقاط، وساعد غرفتك على تصدر الترتيب.
+    </div>
+  `;
+  pageElements.home.appendChild(welcome);
+
+  // الحساب
+  pageElements.account.appendChild(auth);
+
+  // التحديات والألعاب
+  pageElements.challenges.appendChild(challenges);
+
+  // الترتيب
+  const rankingTitle = document.createElement("h2");
+  rankingTitle.id = "rwPageTitle";
+  rankingTitle.textContent = "🏆 ترتيب الغرف";
+  pageElements.ranking.appendChild(rankingTitle);
+  pageElements.ranking.appendChild(ranking);
+
+  // الغرف
+  if (founderTitle) pageElements.rooms.appendChild(founderTitle);
+  pageElements.rooms.appendChild(founder);
+  if (roomsTitle) pageElements.rooms.appendChild(roomsTitle);
+  pageElements.rooms.appendChild(rooms);
+  if (status) pageElements.rooms.appendChild(status);
+
+  // الرسائل: ننقل واجهة المحادثات الموجودة
+  const chat = document.getElementById("roomWarsChat");
+  if (chat) {
+    pageElements.messages.appendChild(chat);
+    chat.classList.remove("hidden");
+  } else {
+    const note = document.createElement("div");
+    note.className = "panel";
+    note.textContent = "سجّل الدخول حتى تستخدم الرسائل.";
+    pageElements.messages.appendChild(note);
+  }
+
+  // شريط التنقل
+  const nav = document.createElement("nav");
+  nav.id = "rwBottomNav";
+  nav.setAttribute("aria-label", "التنقل الرئيسي");
+
+  definitions.forEach(([id, label, icon]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.page = id;
+
+    const symbol = document.createElement("span");
+    symbol.className = "rw-nav-icon";
+    symbol.textContent = icon;
+
+    const caption = document.createElement("span");
+    caption.textContent = label;
+
+    button.append(symbol, caption);
+    button.addEventListener("click", () => navigate(id));
+
+    nav.appendChild(button);
+  });
+
+  document.body.appendChild(nav);
+
+  function navigate(id) {
+    if (!pageElements[id]) return;
+
+    Object.entries(pageElements).forEach(([pageId, page]) => {
+      page.classList.toggle("active", pageId === id);
+    });
+
+    nav.querySelectorAll("button").forEach(button => {
+      const active = button.dataset.page === id;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-current", active ? "page" : "false");
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    history.replaceState(null, "", "#" + id);
+  }
+
+  // فتح الشاشة المطلوبة من رابط الصفحة
+  const requestedPage = location.hash.replace("#", "");
+  navigate(pageElements[requestedPage] ? requestedPage : "home");
+
+  // زر الرجوع في الهاتف
+  window.addEventListener("popstate", () => {
+    const id = location.hash.replace("#", "");
+    navigate(pageElements[id] ? id : "home");
+  });
+
+  // اختصارات لوحة المفاتيح
+  window.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      if (document.getElementById("overlay")?.style.display === "flex") {
+        closeModal();
+      }
+      if (document.getElementById("challengeOverlay")?.style.display === "flex") {
+        closeChallenge();
+      }
+    }
+  });
+
+  console.log("ROOM WARS navigation initialized.");
+})();
+</script>
 </body>
 </html>
   
