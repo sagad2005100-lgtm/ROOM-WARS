@@ -92,7 +92,7 @@
 
   const panel = make("section", null);
   panel.id = "roomWarsChat";
-  panel.className = "panel hidden";
+panel.className = "panel";
 
   const box = make("div", null, "rw-box");
   const head = make("div", null, "rw-head");
