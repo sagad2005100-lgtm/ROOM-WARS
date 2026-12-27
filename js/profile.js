@@ -288,7 +288,7 @@
     try {
       const { data, error } = await client
         .from("players")
-       .select("user_id,room_id,player_name,points,username,avatar_url,bio")
+       .select("user_id,room_id,player_name,points,username,avatar_url,bio,created_at")
         .eq("user_id", userId)
         .maybeSingle();
 
