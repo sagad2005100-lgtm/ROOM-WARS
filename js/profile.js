@@ -150,12 +150,13 @@
         color: #f2c765;
       }
 
-      #${ROOT_ID} .rw-section {
-        background: #171b32;
-        border: 1px solid rgba(255,255,255,.08);
-        border-radius: 20px;
-        padding: 18px;
-        margin-bottom: 15px;
+            #${ROOT_ID} .rw-section {
+        background: linear-gradient(145deg,#171f3b,#101426);
+        border: 1px solid rgba(232,184,78,.2);
+        border-radius: 22px;
+        padding: 20px 17px;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.2);
       }
 
       #${ROOT_ID} .rw-section-title {
