@@ -561,7 +561,7 @@
           bio: bio
         })
         .eq("user_id", userId)
-        .select("user_id,room_id,player_name,points,username,avatar_url,bio")
+        .select("user_id,room_id,player_name,points,username,avatar_url,bio,created_at")
         .single();
 
       if (error) {
