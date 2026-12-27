@@ -509,6 +509,23 @@ if (profile) profile.challengeAttempts = attempts || [];
               ${profile.created_at ? new Date(profile.created_at).toLocaleDateString("ar-IQ", {year:"numeric",month:"long",day:"numeric"}) : "غير متوفر"}
             </strong>
           </div>
+                    <div class="rw-section">
+            <h3 class="rw-section-title">🏆 إنجازاتي</h3>
+            <div class="rw-stats">
+              <div class="rw-stat">
+                <div class="rw-stat-label">المحاولات</div>
+                <div class="rw-stat-value">${totalAttempts}</div>
+              </div>
+              <div class="rw-stat">
+                <div class="rw-stat-label">الإجابات الصحيحة</div>
+                <div class="rw-stat-value">${correctAnswers}</div>
+              </div>
+              <div class="rw-stat">
+                <div class="rw-stat-label">نقاط التحديات</div>
+                <div class="rw-stat-value">${challengePoints.toLocaleString("en-US")}</div>
+              </div>
+            </div>
+          </div>
           <button class="rw-save" id="rwOpenEdit">
             ✏️ تعديل الملف الشخصي
           </button>
