@@ -610,21 +610,8 @@ body {
 
   main.insertBefore(pages, header);
 
-  // الصفحة الرئيسية
-  pageElements.home.appendChild(header);
-
-  const welcome = document.createElement("div");
-  welcome.id = "rwHomeWelcome";
-  welcome.innerHTML = `
-    <h2>⚔️ ROOM WARS</h2>
-    <p>مرحباً بك في عالم التحديات والمنافسة!</p>
-    <div class="rw-home-note">
-      🔥 نافس اللاعبين، اجمع النقاط، وساعد غرفتك على تصدر الترتيب.
-    </div>
-  `;
-  pageElements.home.appendChild(welcome);
-
-  // الحساب
+    // إبقاء عنوان التطبيق أعلى الصفحات
+  main.insertBefore(header, pages.nextSibling);
   pageElements.account.appendChild(auth);
 
   // التحديات والألعاب
