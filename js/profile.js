@@ -93,16 +93,25 @@
         margin: 8px 0 6px;
         overflow-wrap: anywhere;
       }
-      #${ROOT_ID} .rw-verified {
+      #${ROOT_ID} .rw-profile-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffffff;
+  text-align: center;
+  margin: 8px 0 6px;
+  overflow-wrap: anywhere;
+}
+
+#${ROOT_ID} .rw-verified {
   display: inline-block;
   width: 18px;
   height: 18px;
-  margin-right: 5px;
-  vertical-align: -4px;
-  flex-shrink: 0;
-  background: none;
-  clip-path: none;
-  border-radius: 0;
+  flex: 0 0 18px;
+  vertical-align: middle;
 }
      #${ROOT_ID} .rw-profile-handle {
         color: #e8b84e;
