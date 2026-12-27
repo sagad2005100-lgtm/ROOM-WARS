@@ -411,10 +411,7 @@
 
     root.innerHTML = `
       <div class="rw-profile-card">
-        <div class="rw-cover"
-          style="${cover ? `background-image:url('${escapeHTML(cover)}')` : ""}">
-        </div>
-
+        
         <div class="rw-profile-main">
           <div class="rw-avatar-wrap">
             <img class="rw-avatar"
