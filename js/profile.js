@@ -94,20 +94,21 @@
         overflow-wrap: anywhere;
       }
       #${ROOT_ID} .rw-verified {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 21px;
-        height: 21px;
-        margin-right: 7px;
-        border-radius: 50%;
-        background: linear-gradient(145deg,#64b5ff,#1877f2);
-        color: #17213d;
-        font-size: 14px;
-        font-weight: 1000;
-        vertical-align: middle;
-        box-shadow: 0 0 12px rgba(24,119,242,.45);
-      }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #1877f2;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  vertical-align: middle;
+  box-shadow: none;
+}
      #${ROOT_ID} .rw-profile-handle {
         color: #e8b84e;
         font-size: 14px;
