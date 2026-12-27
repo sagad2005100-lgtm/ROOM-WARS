@@ -203,13 +203,20 @@
       #${ROOT_ID} .rw-save {
         width: 100%;
         border: 0;
-        border-radius: 13px;
-        padding: 14px;
+        border-radius: 15px;
+        padding: 15px;
+        margin-top: 20px;
         color: #171426;
-        background: linear-gradient(100deg,#f4d17a,#dca83c);
-        font-weight: 800;
+        background: linear-gradient(110deg,#ffe39a,#e8b84e,#c99532);
+        font-weight: 900;
         font-size: 15px;
         cursor: pointer;
+        box-shadow: 0 6px 18px rgba(232,184,78,.18);
+        transition: transform .2s ease, box-shadow .2s ease;
+      }
+
+      #${ROOT_ID} .rw-save:active {
+        transform: scale(.98);
       }
 
       #${ROOT_ID} .rw-save:disabled {
