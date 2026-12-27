@@ -124,7 +124,14 @@
         text-align: center;
         box-shadow: 0 5px 16px rgba(0,0,0,.18);
       }
+      #${ROOT_ID} .rw-stat {
+        transition: transform .2s ease, border-color .2s ease;
+      }
 
+      #${ROOT_ID} .rw-stat:active {
+        transform: scale(.97);
+        border-color: #e8b84e;
+      }
       #${ROOT_ID} .rw-stat-label {
         color: #aab1ca;
         font-size: 12px;
