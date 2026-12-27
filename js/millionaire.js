@@ -263,14 +263,27 @@ function createInterface() {
   addStyles();
 
   const panel = $("rwPage_arcade");
-  if (!panel || $("millionaireStart")) return;
+  const grid = $("rwArcadeGrid");
+
+  if (!panel || !grid || $("millionaireStart")) return;
 
   const button = document.createElement("button");
-  button.id = "millionaireStart";
-  button.textContent = "💰 العب من سيربح المليون";
-  button.onclick = startGame;
-  panel.appendChild(button);
 
+  button.id = "millionaireStart";
+  button.className = "rw-game-card";
+  button.dataset.game = "millionaire";
+
+  button.innerHTML = `
+    <b>💰</b>
+    <b>من سيربح المليون</b>
+    <small>15 سؤالاً • جائزة تصل إلى 1000 نقطة</small>
+  `;
+
+  button.onclick = startGame;
+  grid.appendChild(button);
+
+  const overlay = document.createElement("div");
+  overlay.id = "millionaireOverlay";
   const overlay = document.createElement("div");
   overlay.id = "millionaireOverlay";
 
@@ -440,8 +453,7 @@ async function startGame() {
     alert(error.message || "تعذر بدء اللعبة.");
   } finally {
     button.disabled = false;
-    button.textContent = "💰 العب من سيربح المليون";
-  }
+    button.innerHTML = '<b>💰</b><b>من سيربح المليون</b><small>15 سؤالاً • جائزة تصل إلى 1000 نقطة</small>';
 }
 
 async function answerQuestion(index) {
