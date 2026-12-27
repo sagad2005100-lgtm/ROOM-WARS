@@ -426,7 +426,9 @@
         profileView = "overview";
         renderProfile();
       };
-      
+            document.getElementById("rwChangeAvatar").onclick = () => {
+        document.getElementById("rwAvatarFile").click();
+      };
       
 
       document.getElementById("rwAvatarFile").onchange = event =>
