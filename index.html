@@ -208,7 +208,6 @@ function updateAccountPanel(){
  document.getElementById("signedOut").classList.toggle("hidden",signed);
  document.getElementById("signedIn").classList.toggle("hidden",!signed);
  if(signed){
-  document.getElementById("accountEmail").textContent=currentSession.user.email||"";
   const mine=getMyPlayer();
   document.getElementById("accountStatus").textContent=mine?"أنت مسجل في الغرفة "+mine.room_id+". مجموع نقاطك: "+(mine.points||0):"حسابك جاهز. اختر غرفة واحدة للانضمام إليها.";
  }
