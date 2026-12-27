@@ -40,12 +40,13 @@
 
       #${ROOT_ID} * { box-sizing: border-box; }
 
-      #${ROOT_ID} .rw-profile-card {
-        background: linear-gradient(145deg,#171b32,#101426);
-        border: 1px solid rgba(255,255,255,.09);
-        border-radius: 22px;
+            #${ROOT_ID} .rw-profile-card {
+        background: linear-gradient(145deg,#171f3b,#101426);
+        border: 1px solid rgba(232,184,78,.2);
+        border-radius: 24px;
         overflow: hidden;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.22);
       }
             #${ROOT_ID} .rw-profile-main {
         padding: 24px 18px 22px;
