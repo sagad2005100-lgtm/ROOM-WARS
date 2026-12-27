@@ -375,7 +375,7 @@
     const teamPoints = typeof getRoomPoints === "function"
   ? getRoomPoints(room)
   : 0;
-    const isFounder = room === "51";
+    const isFounder = profile.is_verified === true;
     const username = profile.username || "";
     const needsUsername = !username || username.startsWith("player_");
 
