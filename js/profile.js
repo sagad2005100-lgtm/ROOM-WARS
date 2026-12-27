@@ -461,8 +461,9 @@
               src="${escapeHTML(avatar)}" alt="الصورة الشخصية">
           </div>
 
-          <div class="rw-profile-name">
+                    <div class="rw-profile-name">
             ${escapeHTML(profile.player_name || "لاعب")}
+            ${isFounder ? '<span class="rw-verified" title="حساب المؤسس موثق">✓</span>' : ""}
           </div>
 
           <div class="rw-profile-handle">
