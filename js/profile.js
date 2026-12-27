@@ -173,11 +173,12 @@
         margin-bottom: 14px;
       }
 
-      #${ROOT_ID} .rw-field span {
+            #${ROOT_ID} .rw-field span {
         display: block;
-        color: #c4c9dc;
-        font-size: 13px;
-        margin-bottom: 8px;
+        color: #f0d58f;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 10px;
       }
 
             #${ROOT_ID} .rw-field input,
