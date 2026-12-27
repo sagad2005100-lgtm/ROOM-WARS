@@ -84,18 +84,21 @@
         cursor: pointer;
       }
 
-      #${ROOT_ID} .rw-profile-name {
-        font-size: 22px;
-        font-weight: 800;
-        margin: 12px 0 4px;
+            #${ROOT_ID} .rw-profile-name {
+        font-size: 24px;
+        font-weight: 900;
+        color: #ffffff;
+        text-align: center;
+        margin: 8px 0 6px;
         overflow-wrap: anywhere;
       }
 
       #${ROOT_ID} .rw-profile-handle {
-        color: #a7aec8;
-        font-size: 13px;
+        color: #e8b84e;
+        font-size: 14px;
+        font-weight: 600;
         direction: ltr;
-        text-align: right;
+        text-align: center;
       }
 
       #${ROOT_ID} .rw-profile-bio {
