@@ -682,8 +682,10 @@ body {
   function navigate(id) {
     if (!pageElements[id]) return;
 
-    Object.entries(pageElements).forEach(([pageId, page]) => {
-      page.classList.toggle("active", pageId === id);
+    pages.querySelectorAll(".rw-page").forEach(page => {
+  const active = page.id === "rwPage_" + id;
+  page.classList.toggle("active", active);
+});
     });
 
     nav.querySelectorAll("button").forEach(button => {
