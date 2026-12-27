@@ -48,13 +48,7 @@
         margin-bottom: 16px;
       }
 
-      #${ROOT_ID} .rw-cover {
-        height: 155px;
-        position: relative;
-        background: linear-gradient(120deg,#49358c,#176b83,#172344);
-        background-size: cover;
-        background-position: center;
-      }
+      
 
       
 
