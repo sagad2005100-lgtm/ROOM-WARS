@@ -114,7 +114,24 @@
         white-space: pre-wrap;
         text-align: center;
       }
+      #${ROOT_ID} .rw-joined {
+        margin-top: 16px;
+        padding: 15px;
+        background: linear-gradient(145deg,#202b50,#151c36);
+        border: 1px solid rgba(232,184,78,.2);
+        border-radius: 16px;
+        color: #c7cce0;
+        font-size: 13px;
+        text-align: center;
+        line-height: 1.8;
+      }
 
+      #${ROOT_ID} .rw-joined strong {
+        display: block;
+        color: #f2c765;
+        font-size: 14px;
+        margin-top: 4px;
+      }
       #${ROOT_ID} .rw-stats {
         display: grid;
         grid-template-columns: repeat(2,minmax(0,1fr));
