@@ -160,10 +160,12 @@
         margin-bottom: 7px;
       }
 
-      #${ROOT_ID} .rw-stat-value {
-        font-size: 19px;
-        font-weight: 800;
+            #${ROOT_ID} .rw-stat-value {
+        font-size: 18px;
+        font-weight: 900;
         color: #f2c765;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
       }
 
             #${ROOT_ID} .rw-section {
