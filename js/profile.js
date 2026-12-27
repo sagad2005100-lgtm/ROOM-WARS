@@ -340,7 +340,7 @@
 
     const avatar = profile.avatar_url ||
       "https://placehold.co/240x240/292e48/ffffff?text=RW";
-    const cover = profile.cover_url || "";
+    
 
     if (profileView === "edit") {
       root.innerHTML = `
