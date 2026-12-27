@@ -97,15 +97,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   margin-right: 5px;
-  border-radius: 50%;
   background: #1877f2;
   color: #ffffff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
   line-height: 1;
+  clip-path: polygon(
+    50% 0%, 62% 8%, 77% 5%, 85% 18%,
+    98% 27%, 94% 42%, 100% 50%,
+    94% 62%, 97% 77%, 83% 85%,
+    73% 98%, 58% 94%, 50% 100%,
+    38% 94%, 23% 97%, 15% 83%,
+    2% 73%, 6% 58%, 0% 50%,
+    6% 38%, 3% 23%, 17% 15%,
+    27% 2%, 42% 6%
+  );
   vertical-align: middle;
   box-shadow: none;
 }
