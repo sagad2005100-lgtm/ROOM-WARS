@@ -195,10 +195,11 @@
         transition: border-color .2s ease, box-shadow .2s ease;
       }
 
-      #${ROOT_ID} .rw-field input:focus,
+            #${ROOT_ID} .rw-field input:focus,
       #${ROOT_ID} .rw-field textarea:focus {
-        border-color: #e8b84e;
-        box-shadow: 0 0 0 3px rgba(232,184,78,.12);
+        border-color: #f2c765;
+        box-shadow: 0 0 0 4px rgba(232,184,78,.15);
+        background: #192342;
       }
 
       #${ROOT_ID} .rw-field textarea {
