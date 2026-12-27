@@ -352,14 +352,6 @@
 
           <h3 class="rw-section-title">تعديل الملف الشخصي</h3>
 
-          <div class="rw-profile-card">
-            <div class="rw-cover"
-              style="${cover ? `background-image:url('${escapeHTML(cover)}')` : ""}">
-              <button class="rw-cover-button" id="rwChangeCover">
-                تغيير الغلاف
-              </button>
-            </div>
-
             <div class="rw-profile-main">
               <div class="rw-avatar-wrap">
                 <img class="rw-avatar"
