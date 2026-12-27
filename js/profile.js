@@ -356,6 +356,9 @@
     if (!root || !profile) return;
 
     const room = String(profile.room_id ?? "—");
+    const teamPoints = typeof getRoomPoints === "function"
+  ? getRoomPoints(room)
+  : 0;
     const isFounder = room === "51";
     const username = profile.username || "";
     const needsUsername = !username || username.startsWith("player_");
