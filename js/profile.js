@@ -170,17 +170,18 @@
         margin-bottom: 8px;
       }
 
-      #${ROOT_ID} .rw-field input,
+            #${ROOT_ID} .rw-field input,
       #${ROOT_ID} .rw-field textarea {
         width: 100%;
-        border: 1px solid rgba(255,255,255,.12);
-        border-radius: 12px;
-        background: #101426;
-        color: white;
-        padding: 13px;
+        border: 1px solid rgba(232,184,78,.18);
+        border-radius: 14px;
+        background: linear-gradient(145deg,#151d38,#101426);
+        color: #ffffff;
+        padding: 14px;
         outline: none;
         font: inherit;
         font-size: 14px;
+        transition: border-color .2s ease, box-shadow .2s ease;
       }
 
       #${ROOT_ID} .rw-field input:focus,
