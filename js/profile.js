@@ -330,133 +330,136 @@
     }
   }
 
-  function renderProfile() {
-    const root = getRoot();
-    if (!root || !profile) return;
 
-    const room = String(profile.room_id ?? "—");
-    const isFounder = room === "51";
-    const username = profile.username || "";
-    const needsUsername =
-      !username || username.startsWith("player_");
+function renderProfile() {
+  const root = getRoot();
+  if (!root || !profile) return;
 
-    const avatar = profile.avatar_url ||
-      "https://placehold.co/240x240/292e48/ffffff?text=RW";
+  const room = String(profile.room_id ?? "—");
+  const isFounder = room === "51";
+  const username = profile.username || "";
+  const needsUsername = !username || username.startsWith("player_");
 
-    const cover = profile.cover_url || "";
+  const avatar = profile.avatar_url ||
+    "https://placehold.co/240x240/292e48/ffffff?text=RW";
+  const cover = profile.cover_url || "";
 
-    root.innerHTML = `
-      <div class="rw-profile-card">
-        <div class="rw-cover"
-          style="${cover ? `background-image:url('${escapeHTML(cover)}')` : ""}">
-          <button class="rw-cover-button" id="rwChangeCover">
-            تغيير الغلاف
-          </button>
-        </div>
-
-        <div class="rw-profile-main">
-          <div class="rw-avatar-wrap">
-            <img class="rw-avatar"
-              src="${escapeHTML(avatar)}"
-              alt="الصورة الشخصية">
-            <button class="rw-avatar-button" id="rwChangeAvatar"
-              aria-label="تغيير الصورة">＋</button>
-          </div>
-
-          <div class="rw-profile-name">
-            ${escapeHTML(profile.player_name || "لاعب")}
-          </div>
-
-          <div class="rw-profile-handle">
-            ${needsUsername
-              ? "اختر اسم مستخدم خاص بك"
-              : "@" + escapeHTML(username)}
-          </div>
-
-          <div class="rw-profile-bio">
-            ${escapeHTML(profile.bio || "أضف نبذة تعريفية عن نفسك من تعديل الملف الشخصي.")}
-          </div>
-
-          <div class="rw-stats">
-            <div class="rw-stat">
-              <div class="rw-stat-label">الغرفة</div>
-              <div class="rw-stat-value">
-                ${isFounder ? "غرفة المؤسس · 51" : "رقم " + escapeHTML(room)}
-              </div>
-            </div>
-
-            <div class="rw-stat">
-              <div class="rw-stat-label">النقاط</div>
-              <div class="rw-stat-value">
-                ${Number(profile.points || 0).toLocaleString("en-US")}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="rw-section">
-        <h3 class="rw-section-title">تعديل الملف الشخصي</h3>
-
-        <label class="rw-field">
-          <span>الاسم الظاهر</span>
-          <input id="rwEditName" maxlength="40"
-            value="${escapeHTML(profile.player_name || "")}"
-            placeholder="اكتب اسمك">
-        </label>
-
-        <label class="rw-field">
-          <span>اسم المستخدم (Username)</span>
-          <input id="rwEditUsername" maxlength="24"
-            value="${needsUsername ? "" : escapeHTML(username)}"
-            placeholder="مثال: sajad_2005"
-            dir="ltr">
-        </label>
-
-        <div class="rw-hint">
-          من 3 إلى 24 حرفاً. استخدم الحروف الإنجليزية الصغيرة والأرقام والشرطة السفلية فقط.
-          تستطيع تغيير اسم المستخدم لاحقاً.
-        </div>
-
-        <label class="rw-field">
-          <span>النبذة الشخصية</span>
-          <textarea id="rwEditBio" maxlength="160"
-            placeholder="اكتب نبذة قصيرة عن نفسك...">${escapeHTML(profile.bio || "")}</textarea>
-        </label>
-
-        <button class="rw-save" id="rwSaveProfile">
-          حفظ التغييرات
+  root.innerHTML = `
+    <div class="rw-profile-card">
+      <div class="rw-cover"
+        style="${cover ? `background-image:url('${escapeHTML(cover)}')` : ""}">
+        <button class="rw-cover-button" id="rwChangeCover">
+          تغيير الغلاف
         </button>
-
-        <div class="rw-message" id="rwProfileMessage"></div>
       </div>
 
-      <input class="rw-hidden-input" type="file"
-        id="rwAvatarFile" accept="image/*">
+      <div class="rw-profile-main">
+        <div class="rw-avatar-wrap">
+          <img class="rw-avatar"
+            src="${escapeHTML(avatar)}" alt="الصورة الشخصية">
+          <button class="rw-avatar-button" id="rwChangeAvatar">＋</button>
+        </div>
 
-      <input class="rw-hidden-input" type="file"
-        id="rwCoverFile" accept="image/*">
-    `;
+        <div class="rw-profile-name">
+          ${escapeHTML(profile.player_name || "لاعب")}
+        </div>
 
-    document.getElementById("rwChangeAvatar")
-      ?.addEventListener("click", () =>
-        document.getElementById("rwAvatarFile").click());
+        <div class="rw-profile-handle">
+          ${needsUsername ? "لم يتم اختيار اسم مستخدم" : "@" + escapeHTML(username)}
+        </div>
 
-    document.getElementById("rwChangeCover")
-      ?.addEventListener("click", () =>
-        document.getElementById("rwCoverFile").click());
+        ${profile.bio ? `
+          <div class="rw-profile-bio">${escapeHTML(profile.bio)}</div>
+        ` : ""}
 
-    document.getElementById("rwAvatarFile")
-      ?.addEventListener("change", event =>
-        uploadImage(event.target.files?.[0], "avatar_url", "avatar"));
+        <div class="rw-stats">
+          <div class="rw-stat">
+            <div class="rw-stat-label">الغرفة</div>
+            <div class="rw-stat-value">
+              ${isFounder ? "غرفة المؤسس · 51" : "رقم " + escapeHTML(room)}
+            </div>
+          </div>
 
-    document.getElementById("rwCoverFile")
-      ?.addEventListener("change", event =>
-        uploadImage(event.target.files?.[0], "cover_url", "cover"));
+          <div class="rw-stat">
+            <div class="rw-stat-label">النقاط</div>
+            <div class="rw-stat-value">
+              ${Number(profile.points || 0).toLocaleString("en-US")}
+            </div>
+          </div>
+        </div>
 
-    document.getElementById("rwSaveProfile")
-      ?.addEventListener("click", saveProfile);
-  }
+        <button class="rw-save" id="rwOpenEdit">
+          ✏️ تعديل الملف الشخصي
+        </button>
+      </div>
+    </div>
+
+    <div class="rw-section" id="rwEditPanel" hidden>
+      <h3 class="rw-section-title">تعديل الملف الشخصي</h3>
+
+      <label class="rw-field">
+        <span>الاسم الظاهر</span>
+        <input id="rwEditName" maxlength="40"
+          value="${escapeHTML(profile.player_name || "")}">
+      </label>
+
+      <label class="rw-field">
+        <span>اسم المستخدم</span>
+        <input id="rwEditUsername" maxlength="24"
+          value="${needsUsername ? "" : escapeHTML(username)}"
+          placeholder="مثال: sajad_2005" dir="ltr">
+      </label>
+
+      <div class="rw-hint">
+        الحروف الإنجليزية الصغيرة والأرقام والشرطة السفلية فقط.
+      </div>
+
+      <label class="rw-field">
+        <span>النبذة الشخصية</span>
+        <textarea id="rwEditBio" maxlength="160"
+          placeholder="اكتب نبذة قصيرة عن نفسك...">${escapeHTML(profile.bio || "")}</textarea>
+      </label>
+
+      <button class="rw-save" id="rwSaveProfile">حفظ التغييرات</button>
+      <button class="rw-save" id="rwCancelEdit"
+        style="background:#29364d;color:white">إلغاء</button>
+
+      <div class="rw-message" id="rwProfileMessage"></div>
+    </div>
+
+    <input class="rw-hidden-input" type="file"
+      id="rwAvatarFile" accept="image/*">
+    <input class="rw-hidden-input" type="file"
+      id="rwCoverFile" accept="image/*">
+  `;
+
+  document.getElementById("rwOpenEdit").onclick = () => {
+    document.getElementById("rwEditPanel").hidden = false;
+    document.getElementById("rwEditPanel").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  };
+
+  document.getElementById("rwCancelEdit").onclick = () => {
+    document.getElementById("rwEditPanel").hidden = true;
+  };
+
+  document.getElementById("rwChangeAvatar").onclick = () =>
+    document.getElementById("rwAvatarFile").click();
+
+  document.getElementById("rwChangeCover").onclick = () =>
+    document.getElementById("rwCoverFile").click();
+
+  document.getElementById("rwAvatarFile").onchange = event =>
+    uploadImage(event.target.files?.[0], "avatar_url", "avatar");
+
+  document.getElementById("rwCoverFile").onchange = event =>
+    uploadImage(event.target.files?.[0], "cover_url", "cover");
+
+  document.getElementById("rwSaveProfile").onclick = saveProfile;
+}
+  
 
   async function uploadImage(file, column, type) {
     if (!file) return;
