@@ -132,11 +132,12 @@
         font-size: 14px;
         margin-top: 4px;
       }
-      #${ROOT_ID} .rw-stats {
+            #${ROOT_ID} .rw-stats {
         display: grid;
         grid-template-columns: repeat(2,minmax(0,1fr));
-        gap: 10px;
-        margin-top: 18px;
+        gap: 12px;
+        margin-top: 20px;
+        width: 100%;
       }
 
       #${ROOT_ID} .rw-stat {
