@@ -453,8 +453,8 @@ async function startGame() {
   } finally {
     button.disabled = false;
     button.innerHTML = '<b>💰</b><b>من سيربح المليون</b><small>15 سؤالاً • جائزة تصل إلى 1000 نقطة</small>';
+}  
 }
-
 async function answerQuestion(index) {
   if (busy || !game || game.status !== "active") return;
 
