@@ -400,8 +400,7 @@
         renderProfile();
       };
       
-      document.getElementById("rwChangeCover").onclick = () =>
-        document.getElementById("rwCoverFile").click();
+      
 
       document.getElementById("rwAvatarFile").onchange = event =>
         uploadImage(event.target.files?.[0], "avatar_url", "avatar");
