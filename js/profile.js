@@ -101,7 +101,7 @@
         height: 21px;
         margin-right: 7px;
         border-radius: 50%;
-        background: linear-gradient(145deg,#ffe69a,#d99b22);
+        background: linear-gradient(145deg,#64b5ff,#1877f2);
         color: #17213d;
         font-size: 14px;
         font-weight: 1000;
