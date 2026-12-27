@@ -679,25 +679,26 @@ body {
 
   document.body.appendChild(nav);
 
-  function navigate(id) {
-    if (!pageElements[id]) return;
+  
+function navigate(id) {
+  if (!pageElements[id]) return;
 
-    pages.querySelectorAll(".rw-page").forEach(page => {
-  const active = page.id === "rwPage_" + id;
-  page.classList.toggle("active", active);
-});
-    });
+  pages.querySelectorAll(".rw-page").forEach(page => {
+    const active = page.id === "rwPage_" + id;
+    page.classList.toggle("active", active);
+    page.style.display = active ? "block" : "none";
+  });
 
-    nav.querySelectorAll("button").forEach(button => {
-      const active = button.dataset.page === id;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-current", active ? "page" : "false");
-    });
+  nav.querySelectorAll("button").forEach(button => {
+    const active = button.dataset.page === id;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", active ? "page" : "false");
+  });
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  history.replaceState(null, "", "#" + id);
+}
 
-    history.replaceState(null, "", "#" + id);
-  }
 
   // فتح الشاشة المطلوبة من رابط الصفحة
   const requestedPage = location.hash.replace("#", "");
