@@ -56,12 +56,7 @@
         background-position: center;
       }
 
-      #${ROOT_ID} .rw-cover::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(0deg,rgba(10,13,28,.55),transparent);
-      }
+      
 
       #${ROOT_ID} .rw-cover-button {
         position: absolute;
