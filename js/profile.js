@@ -336,7 +336,16 @@ vertical-align: -3px;
       if (error) throw error;
 
       profile = data;
+const { data: attempts, error: attemptsError } = await client
+  .from("challenge_attempts")
+  .select("id,is_correct,points_awarded,created_at")
+  .eq("user_id", userId);
 
+if (attemptsError) {
+  console.warn("تعذر تحميل إحصائيات التحديات:", attemptsError);
+}
+
+profile.challengeAttempts = attempts || [];
       if (!profile) {
         root.innerHTML = `
           <div class="rw-empty">
