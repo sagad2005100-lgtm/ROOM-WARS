@@ -93,8 +93,22 @@
         margin: 8px 0 6px;
         overflow-wrap: anywhere;
       }
-
-      #${ROOT_ID} .rw-profile-handle {
+      #${ROOT_ID} .rw-verified {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 21px;
+        height: 21px;
+        margin-right: 7px;
+        border-radius: 50%;
+        background: linear-gradient(145deg,#ffe69a,#d99b22);
+        color: #17213d;
+        font-size: 14px;
+        font-weight: 1000;
+        vertical-align: middle;
+        box-shadow: 0 0 12px rgba(242,199,101,.4);
+      }
+     #${ROOT_ID} .rw-profile-handle {
         color: #e8b84e;
         font-size: 14px;
         font-weight: 600;
