@@ -140,17 +140,15 @@
         width: 100%;
       }
 
-      #${ROOT_ID} .rw-stat {
+           #${ROOT_ID} .rw-stat {
         background: linear-gradient(145deg,#202b50,#151c36);
         border: 1px solid rgba(232,184,78,.22);
         border-radius: 17px;
         padding: 17px 12px;
         text-align: center;
         box-shadow: 0 5px 16px rgba(0,0,0,.18);
-      }
-      #${ROOT_ID} .rw-stat {
         transition: transform .2s ease, border-color .2s ease;
-      }
+      } 
 
       #${ROOT_ID} .rw-stat:active {
         transform: scale(.97);
