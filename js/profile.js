@@ -393,8 +393,6 @@
         <input class="rw-hidden-input" type="file"
           id="rwAvatarFile" accept="image/*">
 
-        <input class="rw-hidden-input" type="file"
-          id="rwCoverFile" accept="image/*">
       `;
 
       document.getElementById("rwBackProfile").onclick = () => {
