@@ -284,8 +284,7 @@ function createInterface() {
 
   const overlay = document.createElement("div");
   overlay.id = "millionaireOverlay";
-  const overlay = document.createElement("div");
-  overlay.id = "millionaireOverlay";
+  
 
   overlay.innerHTML = `
     <div id="millionaireBox">
