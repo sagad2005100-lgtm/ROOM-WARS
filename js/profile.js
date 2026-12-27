@@ -99,9 +99,9 @@
 
 #${ROOT_ID} .rw-verified {
   display: inline-block;
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 20px;
+height: 20px;
+flex: 0 0 20px;
   vertical-align: middle;
 }
      #${ROOT_ID} .rw-profile-handle {
