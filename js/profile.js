@@ -94,29 +94,15 @@
         overflow-wrap: anywhere;
       }
       #${ROOT_ID} .rw-verified {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
   width: 18px;
   height: 18px;
   margin-right: 5px;
-  background: #1877f2;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1;
-  clip-path: polygon(
-    50% 0%, 62% 8%, 77% 5%, 85% 18%,
-    98% 27%, 94% 42%, 100% 50%,
-    94% 62%, 97% 77%, 83% 85%,
-    73% 98%, 58% 94%, 50% 100%,
-    38% 94%, 23% 97%, 15% 83%,
-    2% 73%, 6% 58%, 0% 50%,
-    6% 38%, 3% 23%, 17% 15%,
-    27% 2%, 42% 6%
-  );
-  vertical-align: middle;
-  box-shadow: none;
+  vertical-align: -4px;
+  flex-shrink: 0;
+  background: none;
+  clip-path: none;
+  border-radius: 0;
 }
      #${ROOT_ID} .rw-profile-handle {
         color: #e8b84e;
