@@ -159,10 +159,13 @@
         box-shadow: 0 8px 24px rgba(0,0,0,.2);
       }
 
-      #${ROOT_ID} .rw-section-title {
-        font-size: 17px;
-        font-weight: 800;
-        margin: 0 0 16px;
+            #${ROOT_ID} .rw-section-title {
+        font-size: 19px;
+        font-weight: 900;
+        color: #f2c765;
+        margin: 0 0 20px;
+        padding-bottom: 13px;
+        border-bottom: 1px solid rgba(232,184,78,.18);
       }
 
       #${ROOT_ID} .rw-field {
