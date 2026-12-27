@@ -345,7 +345,7 @@ if (attemptsError) {
   console.warn("تعذر تحميل إحصائيات التحديات:", attemptsError);
 }
 
-profile.challengeAttempts = attempts || [];
+if (profile) profile.challengeAttempts = attempts || [];
       if (!profile) {
         root.innerHTML = `
           <div class="rw-empty">
