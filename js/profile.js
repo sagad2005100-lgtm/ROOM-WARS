@@ -102,7 +102,7 @@
   width: 20px;
 height: 20px;
 flex: 0 0 20px;
-  vertical-align: middle;
+vertical-align: -3px;  
 }
      #${ROOT_ID} .rw-profile-handle {
         color: #e8b84e;
