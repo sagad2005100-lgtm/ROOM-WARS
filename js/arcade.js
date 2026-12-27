@@ -35,7 +35,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #rwBottomNav{grid-template-columns:repeat(7,minmax(0,1fr))}
+#rwBottomNav{grid-template-columns:repeat(6,minmax(0,1fr))}
     .rw-arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
     .rw-game-card{min-height:125px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:linear-gradient(145deg,#1b3150,#111d32);border:1px solid #344d70;border-radius:17px;font-size:27px}
     .rw-game-card b{font-size:14px;color:#fff}
