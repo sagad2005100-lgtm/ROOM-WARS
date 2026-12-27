@@ -469,6 +469,12 @@
                 ${Number(profile.points || 0).toLocaleString("en-US")}
               </div>
             </div>
+            <div class="rw-stat">
+  <div class="rw-stat-label">نقاط فريقك</div>
+  <div class="rw-stat-value">
+    ${Number(teamPoints).toLocaleString("en-US")}
+  </div>
+</div>
           </div>
                     <div class="rw-joined">
             📅 تاريخ الانضمام:
