@@ -47,15 +47,15 @@
         overflow: hidden;
         margin-bottom: 16px;
       }
-      #${ROOT_ID} .rw-profile-main {
-        padding: 0 18px 20px;
+            #${ROOT_ID} .rw-profile-main {
+        padding: 24px 18px 22px;
         position: relative;
       }
 
       #${ROOT_ID} .rw-avatar-wrap {
-        width: 104px;
-        height: 104px;
-        margin-top: -52px;
+        width: 112px;
+        height: 112px;
+        margin: 0 auto 16px;
         position: relative;
         z-index: 3;
       }
