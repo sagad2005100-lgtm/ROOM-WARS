@@ -601,9 +601,9 @@
         }
         throw error;
       }
-
-      profile = data;
-      renderProfile();
+     profile = data;
+     profileView = "overview";
+     renderProfile();
 
       const successMessage =
         document.getElementById("rwProfileMessage");
