@@ -84,15 +84,6 @@
         font-size: 16px;
         cursor: pointer;
       }
-
-            #${ROOT_ID} .rw-profile-name {
-        font-size: 24px;
-        font-weight: 900;
-        color: #ffffff;
-        text-align: center;
-        margin: 8px 0 6px;
-        overflow-wrap: anywhere;
-      }
       #${ROOT_ID} .rw-profile-name {
   display: flex;
   align-items: center;
