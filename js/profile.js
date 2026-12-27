@@ -186,7 +186,8 @@
 
       #${ROOT_ID} .rw-field input:focus,
       #${ROOT_ID} .rw-field textarea:focus {
-        border-color: #dcb34f;
+        border-color: #e8b84e;
+        box-shadow: 0 0 0 3px rgba(232,184,78,.12);
       }
 
       #${ROOT_ID} .rw-field textarea {
