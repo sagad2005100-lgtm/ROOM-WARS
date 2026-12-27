@@ -61,12 +61,13 @@
       }
 
       #${ROOT_ID} .rw-avatar {
-        width: 104px;
-        height: 104px;
+        width: 112px;
+        height: 112px;
         border-radius: 50%;
         object-fit: cover;
-        border: 4px solid #171b32;
+        border: 4px solid #e8b84e;
         background: #292e48;
+        box-shadow: 0 5px 22px rgba(0,0,0,.35);
       }
 
       #${ROOT_ID} .rw-avatar-button {
