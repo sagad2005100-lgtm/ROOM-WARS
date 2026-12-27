@@ -101,12 +101,17 @@
         text-align: center;
       }
 
-      #${ROOT_ID} .rw-profile-bio {
-        color: #c7cce0;
+            #${ROOT_ID} .rw-profile-bio {
+        color: #d5daea;
         font-size: 14px;
-        line-height: 1.8;
-        margin-top: 12px;
+        line-height: 1.9;
+        margin-top: 18px;
+        padding: 13px 15px;
+        background: rgba(32,43,80,.55);
+        border: 1px solid rgba(232,184,78,.15);
+        border-radius: 14px;
         white-space: pre-wrap;
+        text-align: center;
       }
 
       #${ROOT_ID} .rw-stats {
