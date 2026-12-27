@@ -204,6 +204,7 @@ function friendlyError(error){
 }
 async function signOut(){const {error}=await client.auth.signOut();if(error)document.getElementById("status").textContent=friendlyError(error)}
 function updateAccountPanel(){
+document.querySelector(".auth-card").classList.toggle("hidden", !!currentSession);
  const signed=!!currentSession;
  document.getElementById("signedOut").classList.toggle("hidden",signed);
  document.getElementById("signedIn").classList.toggle("hidden",!signed);
