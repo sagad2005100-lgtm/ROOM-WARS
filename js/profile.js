@@ -405,9 +405,6 @@
       document.getElementById("rwAvatarFile").onchange = event =>
         uploadImage(event.target.files?.[0], "avatar_url", "avatar");
 
-      document.getElementById("rwCoverFile").onchange = event =>
-        uploadImage(event.target.files?.[0], "cover_url", "cover");
-
       document.getElementById("rwSaveProfile").onclick = saveProfile;
       return;
     }
