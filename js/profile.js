@@ -106,7 +106,7 @@
         font-size: 14px;
         font-weight: 1000;
         vertical-align: middle;
-        box-shadow: 0 0 12px rgba(242,199,101,.4);
+        box-shadow: 0 0 12px rgba(24,119,242,.45);
       }
      #${ROOT_ID} .rw-profile-handle {
         color: #e8b84e;
