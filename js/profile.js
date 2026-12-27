@@ -445,30 +445,6 @@
         profileView = "overview";
         renderProfile();
       };
-            document.getElementById("rwChangeAvatar").onclick = () => {
-        document.getElementById("rwAvatarFile").click();
-      };
-      
-
-      document.getElementById("rwAvatarFile").onchange = event =>
-        uploadImage(event.target.files?.[0], "avatar_url", "avatar");
-
-      document.getElementById("rwSaveProfile").onclick = saveProfile;
-      return;
-    }
-
-    root.innerHTML = `
-      <div class="rw-profile-card">
-        
-        <div class="rw-profile-main">
-          <div class="rw-avatar-wrap">
-            <img class="rw-avatar"
-              src="${escapeHTML(avatar)}" alt="الصورة الشخصية">
-          </div>
-
-                    <div class="rw-profile-name">
-            ${escapeHTML(profile.player_name || "لاعب")}
-            ${isFounder ? '<svg class="rw-verified" viewBox="0 0 24 24" width="18" height="18" aria-label="حساب موثق"><path fill="#1877f2" d="M12 1.5 14.3 3.2 17.1 2.8 18.2 5.4 20.9 6.3 20.6 9.1 22.5 11.2 21 13.6 21.5 16.4 18.9 17.6 18 20.3 15.2 20 13 22 10.6 20.5 7.8 21 6.6 18.4 3.9 17.5 4.2 14.7 2.2 12.6 3.7 10.2 3.2 7.4 5.8 6.2 6.7 3.5 9.5 3.8Z"/><path d="m7.5 12.2 3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}
           </div>
 
           <div class="rw-profile-handle">
@@ -493,6 +469,7 @@
                 ${Number(profile.points || 0).toLocaleString("en-US")}
               </div>
             </div>
+                ${isFounder ? '<svg class="rw-verified" viewBox="0 0 24 24" width="18" height="18" aria-label="حساب موثق"><path fill="#0095F6" d="M12 1.2 14.2 2.5 16.7 2.1 18 4.4 20.4 5.3 20.5 7.8 22.2 9.7 21.4 12 22.2 14.3 20.5 16.2 20.4 18.7 18 19.6 16.7 21.9 14.2 21.5 12 22.8 9.8 21.5 7.3 21.9 6 19.6 3.6 18.7 3.5 16.2 1.8 14.3 2.6 12 1.8 9.7 3.5 7.8 3.6 5.3 6 4.4 7.3 2.1 9.8 2.5Z"/><path d="m7.2 12.2 3.1 3.1 6.5-6.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}
             <div class="rw-stat">
   <div class="rw-stat-label">نقاط فريقك</div>
   <div class="rw-stat-value">
