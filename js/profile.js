@@ -47,24 +47,6 @@
         overflow: hidden;
         margin-bottom: 16px;
       }
-
-      
-
-      
-
-      #${ROOT_ID} .rw-cover-button {
-        position: absolute;
-        z-index: 2;
-        left: 13px;
-        top: 13px;
-        border: 1px solid rgba(255,255,255,.25);
-        background: rgba(10,13,28,.65);
-        color: white;
-        border-radius: 12px;
-        padding: 9px 12px;
-        cursor: pointer;
-      }
-
       #${ROOT_ID} .rw-profile-main {
         padding: 0 18px 20px;
         position: relative;
