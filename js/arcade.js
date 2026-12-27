@@ -6,11 +6,10 @@
   const pages = document.getElementById("rwAppPages");
   const nav = document.getElementById("rwBottomNav");
 
-  if (!main || !pages || !nav || document.getElementById("rwPage_arcade")) return;
+    if (!main || !pages || !nav) return;
 
-  const page = document.createElement("section");
-  page.className = "rw-page";
-  page.id = "rwPage_arcade";
+  const page = document.getElementById("rwPage_arcade");
+  if (!page) return;
 
   page.innerHTML = `
     <h2 id="rwPageTitle">🎮 ساحة الألعاب</h2>
@@ -31,7 +30,6 @@
     </div>
   `;
 
-  pages.appendChild(page);
 
   const style = document.createElement("style");
   style.textContent = `
@@ -51,12 +49,8 @@
   `;
   document.head.appendChild(style);
 
-  const navButton = document.createElement("button");
-  navButton.type = "button";
-  navButton.dataset.page = "arcade";
-  navButton.innerHTML = '<span class="rw-nav-icon">🕹️</span><span>الألعاب</span>';
-  nav.insertBefore(navButton, nav.querySelector('[data-page="challenges"]'));
-
+    const navButton = nav.querySelector('[data-page="arcade"]');
+  if (!navButton) return;
     function navigate() {
     pages.querySelectorAll(".rw-page").forEach(p => {
       const selected = p === page;
