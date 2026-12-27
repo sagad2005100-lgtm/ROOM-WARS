@@ -150,9 +150,10 @@
         transition: transform .2s ease, border-color .2s ease;
       } 
 
-      #${ROOT_ID} .rw-stat:active {
-        transform: scale(.97);
-        border-color: #e8b84e;
+            #${ROOT_ID} .rw-stat:active {
+        transform: translateY(2px) scale(.97);
+        border-color: #f2c765;
+        box-shadow: 0 2px 10px rgba(232,184,78,.2);
       }
       #${ROOT_ID} .rw-stat-label {
         color: #aab1ca;
