@@ -262,7 +262,7 @@ function addStyles() {
 function createInterface() {
   addStyles();
 
-  const panel = $("myGame");
+  const panel = $("rwPage_arcade");
   if (!panel || $("millionaireStart")) return;
 
   const button = document.createElement("button");
