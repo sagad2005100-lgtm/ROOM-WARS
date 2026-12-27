@@ -694,7 +694,7 @@ function navigate(id) {
   // زر الرجوع في الهاتف
   window.addEventListener("popstate", () => {
     const id = location.hash.replace("#", "");
-    navigate(pageElements[id] ? id : "home");
+    navigate(pageElements[id] ? id : "arcade");
   });
 
   // اختصارات لوحة المفاتيح
