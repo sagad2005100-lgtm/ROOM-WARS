@@ -214,18 +214,18 @@
         margin: -5px 0 14px;
       }
 
-      #${ROOT_ID} .rw-save {
+            #${ROOT_ID} .rw-save {
         width: 100%;
-        border: 0;
-        border-radius: 15px;
-        padding: 15px;
+        border: 1px solid rgba(255,255,255,.15);
+        border-radius: 16px;
+        padding: 16px;
         margin-top: 20px;
         color: #171426;
-        background: linear-gradient(110deg,#ffe39a,#e8b84e,#c99532);
+        background: linear-gradient(110deg,#ffe9ad,#e8b84e,#c99532);
         font-weight: 900;
         font-size: 15px;
         cursor: pointer;
-        box-shadow: 0 6px 18px rgba(232,184,78,.18);
+        box-shadow: 0 7px 22px rgba(232,184,78,.22);
         transition: transform .2s ease, box-shadow .2s ease;
       }
 
