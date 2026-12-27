@@ -359,7 +359,6 @@
                 <button class="rw-avatar-button" id="rwChangeAvatar">＋</button>
               </div>
             </div>
-          </div>
 
           <label class="rw-field">
             <span>الاسم الظاهر</span>
