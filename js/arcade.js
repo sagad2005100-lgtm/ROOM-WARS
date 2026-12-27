@@ -57,10 +57,14 @@
   navButton.innerHTML = '<span class="rw-nav-icon">🕹️</span><span>الألعاب</span>';
   nav.insertBefore(navButton, nav.querySelector('[data-page="challenges"]'));
 
-  function navigate() {
+    function navigate() {
     pages.querySelectorAll(".rw-page").forEach(p => {
-      p.classList.toggle("active", p === page);
+      const selected = p === page;
+      p.classList.toggle("active", selected);
+      p.style.display = selected ? "block" : "none";
     });
+
+    page.style.display = "block";
 
     nav.querySelectorAll("button").forEach(b => {
       b.classList.toggle("active", b === navButton);
@@ -68,8 +72,7 @@
 
     history.replaceState(null, "", "#arcade");
     window.scrollTo({top:0,behavior:"smooth"});
-  }
-
+    }
   navButton.addEventListener("click", navigate);
 
   const grid = page.querySelector("#rwArcadeGrid");
