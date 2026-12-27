@@ -383,7 +383,12 @@ if (profile) profile.challengeAttempts = attempts || [];
     const isFounder = profile.is_verified === true;
     const username = profile.username || "";
     const needsUsername = !username || username.startsWith("player_");
-
+    const attempts = profile.challengeAttempts || [];
+    const totalAttempts = attempts.length;
+    const correctAnswers = attempts.filter(a => a.is_correct === true).length;
+    const challengePoints = attempts.reduce(
+      (sum, a) => sum + Number(a.points_awarded || 0), 0
+    );
     const avatar = profile.avatar_url ||
       "https://placehold.co/240x240/292e48/ffffff?text=RW";
     
