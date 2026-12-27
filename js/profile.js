@@ -399,10 +399,7 @@
         profileView = "overview";
         renderProfile();
       };
-
-      document.getElementById("rwChangeAvatar").onclick = () =>
-        document.getElementById("rwAvatarFile").click();
-
+      
       document.getElementById("rwChangeCover").onclick = () =>
         document.getElementById("rwCoverFile").click();
 
