@@ -438,7 +438,12 @@
               </div>
             </div>
           </div>
-
+          <div style="margin-top:16px;padding:13px 15px;background:#151d38;border:1px solid rgba(232,184,78,.18);border-radius:14px;color:#c7cce0;font-size:13px;text-align:center;">
+            📅 تاريخ الانضمام:
+            <strong style="color:#e8b84e;">
+              ${profile.created_at ? new Date(profile.created_at).toLocaleDateString("ar-IQ", {year:"numeric",month:"long",day:"numeric"}) : "غير متوفر"}
+            </strong>
+          </div>
           <button class="rw-save" id="rwOpenEdit">
             ✏️ تعديل الملف الشخصي
           </button>
