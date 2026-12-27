@@ -689,7 +689,7 @@ function navigate(id) {
 
   // فتح الشاشة المطلوبة من رابط الصفحة
   const requestedPage = location.hash.replace("#", "");
-  navigate(pageElements[requestedPage] ? requestedPage : "home");
+  navigate(pageElements[requestedPage] ? requestedPage : "arcade");
 
   // زر الرجوع في الهاتف
   window.addEventListener("popstate", () => {
