@@ -470,7 +470,9 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
       if (!mine) {
         const sender = findPlayer(msg.sender_id);
         const senderName = $("div", null, "rw-sender");
-        senderName.textContent = (sender?.player_name || "لاعب") + verifiedMark(sender);
+        senderName.append($("span", sender?.player_name || "لاعب"));
+const mark = verifiedMark(sender);
+if (mark) senderName.appendChild(mark);
         senderName.style.cursor = "pointer";
         senderName.addEventListener("click", () => showProfile(sender));
         bubble.appendChild(senderName);
