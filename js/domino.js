@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -11,6 +12,11 @@
   if (!page || !grid || !play || !stage || !title || !result) return;
   if (document.getElementById("rwDominoCard")) return;
 
+  const db = client;
+  let selectedMode = "1v1";
+  let currentGame = null;
+  let channel = null;
+
   const card = document.createElement("button");
   card.type = "button";
   card.id = "rwDominoCard";
@@ -21,123 +27,276 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #rwDominoCard {
-      background:linear-gradient(145deg,#263d55,#14243a);
-      border-color:#c49a45
-    }
-    .rw-domino-menu {
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:10px;
-      margin:15px 0
-    }
-    .rw-domino-mode {
-      min-height:115px;
-      background:linear-gradient(145deg,#1b3150,#111d32);
-      border:1px solid #405b7c;
-      border-radius:15px;
-      padding:12px
-    }
-    .rw-domino-mode strong {
-      display:block;
-      font-size:17px;
-      margin:9px 0;
-      color:#f3ca69
-    }
-    .rw-domino-mode small {
-      color:#a9bad3;
-      font-size:11px
-    }
-    .rw-domino-info {
-      background:#0b1425;
-      border:1px solid #293b5a;
-      border-radius:12px;
-      padding:13px;
-      line-height:1.9;
-      color:#b9c9e2;
-      font-size:12px
-    }
-    .rw-domino-actions {
-      display:grid;
-      gap:8px;
-      margin-top:14px
-    }
-    @media(max-width:380px) {
-      .rw-domino-menu {grid-template-columns:1fr}
-    }
+    .rw-domino-menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+    .rw-domino-mode{padding:18px 8px;min-height:115px;border:1px solid #405b7c;border-radius:16px;background:#14243a;color:white}
+    .rw-domino-mode strong{display:block;color:#f3ca69;font-size:17px;margin:9px 0}
+    .rw-domino-mode small{color:#b9c9e2}
+    .rw-domino-mode.active{border:2px solid #f3ca69;background:#493b20}
+    .rw-domino-box{background:#0b1425;border:1px solid #293b5a;border-radius:15px;padding:15px;margin:12px 0;color:#dce7f7}
+    .rw-domino-box input{width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #405b7c;background:#101d30;color:white;margin:8px 0}
+    .rw-domino-btn{width:100%;padding:13px;border:0;border-radius:11px;background:#d5a943;color:#111827;font-weight:bold;margin:6px 0}
+    .rw-domino-btn.secondary{background:#263b57;color:white}
+    .rw-domino-player{padding:12px;margin:7px 0;border-radius:10px;background:#172840;display:flex;justify-content:space-between}
+    .rw-domino-code{font-size:30px;letter-spacing:7px;color:#f3ca69;text-align:center;font-weight:bold;padding:12px}
+    .rw-domino-muted{color:#a9bad3;font-size:13px;line-height:1.8}
+    @media(max-width:380px){.rw-domino-menu{grid-template-columns:1fr}}
   `;
   document.head.appendChild(style);
 
+  function message(text) {
+    result.textContent = text || "";
+  }
+
+  async function getPlayerName() {
+    const { data: { user }, error } = await db.auth.getUser();
+    if (error || !user) throw new Error("سجّل دخولك أولاً.");
+
+    const { data, error: playerError } = await db
+      .from("players")
+      .select("player_name")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (playerError) throw playerError;
+
+    return {
+      user,
+      name: data?.player_name || user.email?.split("@")[0] || "لاعب"
+    };
+  }
+
+  function stopRealtime() {
+    if (channel) {
+      db.removeChannel(channel);
+      channel = null;
+    }
+  }
+
   function showMenu() {
-    title.textContent = "🁫 الدومنة";
-    result.textContent = "";
+    stopRealtime();
+    currentGame = null;
+    selectedMode = "1v1";
+
+    title.textContent = "🁫 الدومنة أونلاين";
+    message("");
 
     stage.innerHTML = `
-      <p class="muted">اختار طريقة اللعب:</p>
+      <p class="rw-domino-muted">اختار نمط اللعب:</p>
 
       <div class="rw-domino-menu">
-        <button type="button" class="rw-domino-mode" data-mode="1v1">
+        <button class="rw-domino-mode active" data-mode="1v1">
           👤 ⚔️ 👤
           <strong>لاعب ضد لاعب</strong>
-          <small>لاعبان • مواجهة مباشرة</small>
+          <small>مواجهة بين لاعبين</small>
         </button>
 
-        <button type="button" class="rw-domino-mode" data-mode="2v2">
+        <button class="rw-domino-mode" data-mode="2v2">
           👥 ⚔️ 👥
           <strong>2 ضد 2</strong>
-          <small>أربعة لاعبين • فريقان</small>
+          <small>فريقان • أربعة لاعبين</small>
         </button>
       </div>
 
-      <div class="rw-domino-info">
-        🎯 طاولات أونلاين ودعوة الأصدقاء برمز خاص.
+      <div class="rw-domino-box">
+        <button class="rw-domino-btn" id="rwDominoCreate">＋ إنشاء طاولة جديدة</button>
+        <p class="rw-domino-muted">أنشئ طاولة وشارك رمزها مع أصدقائك.</p>
       </div>
 
-      <div class="rw-domino-actions">
-        <button type="button" id="rwDominoCreate">
-          ＋ إنشاء طاولة
-        </button>
-        <button type="button" id="rwDominoJoin" class="secondary">
-          ↗ الانضمام إلى طاولة
-        </button>
+      <div class="rw-domino-box">
+        <input id="rwDominoCode" maxlength="6" placeholder="اكتب رمز الطاولة">
+        <button class="rw-domino-btn secondary" id="rwDominoJoin">الانضمام إلى طاولة</button>
       </div>
 
-      <p class="muted" id="rwDominoHint">
-        اختار نمط اللعب أولاً.
-      </p>
+      <p class="rw-domino-muted">تحتاج إلى حساب مسجل للدخول واللعب.</p>
     `;
-
-    let mode = "";
-    const hint = stage.querySelector("#rwDominoHint");
 
     stage.querySelectorAll("[data-mode]").forEach(button => {
       button.onclick = () => {
-        mode = button.dataset.mode;
-
+        selectedMode = button.dataset.mode;
         stage.querySelectorAll("[data-mode]").forEach(item => {
-          item.style.borderColor =
-            item === button ? "#f3ca69" : "#405b7c";
-          item.style.background =
-            item === button ? "#493b20" : "";
+          item.classList.toggle("active", item === button);
         });
-
-        hint.textContent = mode === "1v1"
-          ? "تم اختيار لاعب ضد لاعب."
-          : "تم اختيار فريق ضد فريق 2 ضد 2.";
       };
     });
 
-    stage.querySelector("#rwDominoCreate").onclick = () => {
-      hint.textContent = mode
-        ? "تم اختيار نمط الطاولة. سنربط إنشاء الطاولات أونلاين بالخطوة التالية."
-        : "اختار نمط اللعب أولاً.";
+    stage.querySelector("#rwDominoCreate").onclick = createGame;
+    stage.querySelector("#rwDominoJoin").onclick = () => {
+      const code = stage.querySelector("#rwDominoCode").value.trim().toUpperCase();
+      if (code.length !== 6) {
+        message("اكتب الرمز المكوّن من 6 أحرف.");
+        return;
+      }
+      joinGame(code);
+    };
+  }
+
+  async function createGame() {
+    try {
+      message("جاري إنشاء الطاولة...");
+      const player = await getPlayerName();
+
+      const { data, error } = await db.rpc("create_domino_game", {
+        p_mode: selectedMode,
+        p_display_name: player.name
+      });
+
+      if (error) throw error;
+
+      const game = Array.isArray(data) ? data[0] : data;
+      if (!game?.game_id) throw new Error("لم يتم إنشاء الطاولة.");
+
+      await openLobby(game.game_id, game.game_code);
+    } catch (error) {
+      message(error.message || "تعذر إنشاء الطاولة.");
+    }
+  }
+
+  async function joinGame(code) {
+    try {
+      message("جاري البحث عن الطاولة...");
+      const player = await getPlayerName();
+
+      const { data, error } = await db.rpc("join_domino_game", {
+        p_code: code,
+        p_display_name: player.name
+      });
+
+      if (error) throw error;
+
+      const game = Array.isArray(data) ? data[0] : data;
+      if (!game?.game_id) throw new Error("تعذر الانضمام إلى الطاولة.");
+
+      await openLobby(game.game_id, code);
+    } catch (error) {
+      message(error.message || "تعذر الانضمام إلى الطاولة.");
+    }
+  }
+
+  async function openLobby(gameId, code) {
+    currentGame = gameId;
+    stopRealtime();
+
+    const { data: game, error } = await db
+      .from("domino_games")
+      .select("*")
+      .eq("id", gameId)
+      .single();
+
+    if (error) throw error;
+
+    const { data: players, error: playersError } = await db
+      .from("domino_game_players")
+      .select("seat,display_name,user_id")
+      .eq("game_id", gameId)
+      .order("seat");
+
+    if (playersError) throw playersError;
+
+    renderLobby(game, players || [], code);
+
+    channel = db.channel("domino-" + gameId)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "domino_game_players",
+        filter: "game_id=eq." + gameId
+      }, refreshLobby)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "domino_games",
+        filter: "id=eq." + gameId
+      }, refreshLobby)
+      .subscribe();
+  }
+
+  async function refreshLobby() {
+    if (!currentGame) return;
+
+    const { data: game, error } = await db
+      .from("domino_games")
+      .select("*")
+      .eq("id", currentGame)
+      .single();
+
+    if (error) return;
+
+    const { data: players, error: playersError } = await db
+      .from("domino_game_players")
+      .select("seat,display_name,user_id")
+      .eq("game_id", currentGame)
+      .order("seat");
+
+    if (playersError) return;
+
+    const code = stage.dataset.gameCode || "";
+    renderLobby(game, players || [], code);
+  }
+
+  function renderLobby(game, players, code) {
+    const maxPlayers = game.mode === "1v1" ? 2 : 4;
+
+    title.textContent = "🁫 طاولة الدومنة";
+
+    stage.dataset.gameCode = code;
+
+    const seats = [];
+    for (let i = 0; i < maxPlayers; i++) {
+      const player = players.find(p => p.seat === i);
+      seats.push(`
+        <div class="rw-domino-player">
+          <span>${i + 1}. ${player ? escapeText(player.display_name) : "بانتظار لاعب..."}</span>
+          <span>${player ? "🟢" : "⚪"}</span>
+        </div>
+      `);
+    }
+
+    stage.innerHTML = `
+      <div class="rw-domino-box">
+        <p class="rw-domino-muted">رمز الطاولة • شاركه مع أصدقائك</p>
+        <div class="rw-domino-code">${escapeText(code)}</div>
+        <button class="rw-domino-btn secondary" id="rwDominoCopy">نسخ الرمز</button>
+      </div>
+
+      <div class="rw-domino-box">
+        <h3>👥 اللاعبون</h3>
+        ${seats.join("")}
+        <p class="rw-domino-muted">${players.length} من ${maxPlayers} لاعبين</p>
+      </div>
+
+      <div class="rw-domino-box">
+        <p class="rw-domino-muted">
+          ${game.status === "waiting"
+            ? "الطاولة مفتوحة. انتظر انضمام بقية اللاعبين."
+            : "حالة الطاولة: " + escapeText(game.status)}
+        </p>
+      </div>
+
+      <button class="rw-domino-btn secondary" id="rwDominoBack">العودة للقائمة</button>
+    `;
+
+    stage.querySelector("#rwDominoCopy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        message("تم نسخ رمز الطاولة.");
+      } catch {
+        message("انسخ الرمز يدوياً: " + code);
+      }
     };
 
-    stage.querySelector("#rwDominoJoin").onclick = () => {
-      hint.textContent = mode
-        ? "تم اختيار نمط الانضمام. سنربط الطاولات أونلاين بالخطوة التالية."
-        : "اختار نمط اللعب أولاً.";
-    };
+    stage.querySelector("#rwDominoBack").onclick = showMenu;
+
+    message("");
+  }
+
+  function escapeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
   }
 
   card.addEventListener("click", () => {
@@ -146,5 +305,5 @@
     showMenu();
   });
 
-  console.log("ROOM WARS domino menu initialized.");
+  console.log("ROOM WARS domino online lobby loaded.");
 })();
