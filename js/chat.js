@@ -259,7 +259,8 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     return other ? playerName(other.user_id) : "محادثة خاصة";
   }
   function verifiedMark(player) {
-    return player?.is_verified ? " ✓" : "";
+  if (!player?.is_verified) return null;
+  return $("span", "✓", "rw-verified");
   }
   function avatarElement(player, group) {
     const el = $("div", group ? "👥" : (player?.player_name?.charAt(0) || "👤"), "rw-avatar" + (group ? " group" : ""));
