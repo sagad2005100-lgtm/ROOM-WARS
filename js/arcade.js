@@ -30,7 +30,7 @@ const challenges = document.getElementById("myGame");
     </div>
   `;
 
-const challenges = document.getElementById("myGame");
+
 if (challenges) page.appendChild(challenges);
   const style = document.createElement("style");
   style.textContent = `
