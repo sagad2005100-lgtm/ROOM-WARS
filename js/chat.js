@@ -92,15 +92,18 @@
   #roomWarsChat .rw-status{padding:7px 13px;min-height:25px;color:#e5c47f;font-size:10px;overflow-wrap:anywhere}
   #roomWarsChat .rw-hidden{display:none!important}
 .rw-verified{
-display:inline-block;
-width:13px;
-height:13px;
-min-width:13px;
-flex:0 0 13px;
-margin-right:4px;
-font-size:0;
-vertical-align:middle;
-background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233897f0' d='M12 1.2c1.2 0 1.8 2 3 2.4s3-1 4-.2.2 2.8.8 3.8 2.7 1.2 3.3 2.4-.8 2.8-.8 4 1.4 2.8.8 4-2.7 1.4-3.3 2.4.2 3-.8 3.8-2.8-.6-4-.2-1.8 2.4-3 2.4-1.8-2-3-2.4-3 1-4 .2-.2-2.8-.8-3.8S1.5 17.6.9 16.4s.8-2.8.8-4-1.4-2.8-.8-4 2.7-1.4 3.3-2.4-.2-3 .8-3.8 2.8.6 4 .2 1.8-2.4 3-2.4z'/%3E%3Cpath d='m7.2 12.3 3.1 3.1 6.6-6.7' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  display:inline-block;
+  width:15px;
+  height:15px;
+  min-width:15px;
+  flex:0 0 15px;
+  margin:0 4px;
+  font-size:0;
+  vertical-align:-2px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%230096f6'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='3.5' r='2.5'/%3E%3Ccircle cx='16.25' cy='4.64' r='2.5'/%3E%3Ccircle cx='19.36' cy='7.75' r='2.5'/%3E%3Ccircle cx='20.5' cy='12' r='2.5'/%3E%3Ccircle cx='19.36' cy='16.25' r='2.5'/%3E%3Ccircle cx='16.25' cy='19.36' r='2.5'/%3E%3Ccircle cx='12' cy='20.5' r='2.5'/%3E%3Ccircle cx='7.75' cy='19.36' r='2.5'/%3E%3Ccircle cx='4.64' cy='16.25' r='2.5'/%3E%3Ccircle cx='3.5' cy='12' r='2.5'/%3E%3Ccircle cx='4.64' cy='7.75' r='2.5'/%3E%3Ccircle cx='7.75' cy='4.64' r='2.5'/%3E%3C/g%3E%3Cpath d='m7.5 12.2 3 3 6-6.3' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:contain;
+  background-position:center;
+  background-repeat:no-repeat;
 }
   #roomWarsChat .rw-playerline{display:flex;align-items:center;gap:8px}
   #roomWarsChat .rw-profile{position:fixed;inset:0;background:#000b;z-index:99999;display:grid;place-items:center;padding:18px}
