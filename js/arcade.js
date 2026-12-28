@@ -30,7 +30,8 @@
     </div>
   `;
 
-
+const challenges = document.getElementById("myGame");
+if (challenges) page.appendChild(challenges);
   const style = document.createElement("style");
   style.textContent = `
 #rwBottomNav{grid-template-columns:repeat(5,minmax(0,1fr))}
