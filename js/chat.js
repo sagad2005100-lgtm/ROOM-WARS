@@ -92,29 +92,15 @@
   #roomWarsChat .rw-status{padding:7px 13px;min-height:25px;color:#e5c47f;font-size:10px;overflow-wrap:anywhere}
   #roomWarsChat .rw-hidden{display:none!important}
 .rw-verified{
-display:inline-flex;
-align-items:center;
-justify-content:center;
+display:inline-block;
 width:13px;
 height:13px;
 min-width:13px;
 flex:0 0 13px;
 margin-right:4px;
-background:#3897f0;
-color:#fff;
-font-family:Arial,sans-serif;
-font-size:9px;
-font-weight:900;
-line-height:1;
-clip-path:polygon(
-50% 0%,60% 7%,72% 3%,79% 13%,
-91% 12%,94% 25%,100% 35%,94% 46%,
-98% 58%,88% 67%,87% 80%,74% 82%,
-65% 97%,53% 91%,41% 100%,33% 88%,
-20% 89%,18% 76%,6% 69%,11% 56%,
-0% 45%,9% 34%,7% 21%,21% 18%,
-30% 5%,42% 10%
-);
+font-size:0;
+vertical-align:middle;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233897f0' d='M12 1.2c1.2 0 1.8 2 3 2.4s3-1 4-.2.2 2.8.8 3.8 2.7 1.2 3.3 2.4-.8 2.8-.8 4 1.4 2.8.8 4-2.7 1.4-3.3 2.4.2 3-.8 3.8-2.8-.6-4-.2-1.8 2.4-3 2.4-1.8-2-3-2.4-3 1-4 .2-.2-2.8-.8-3.8S1.5 17.6.9 16.4s.8-2.8.8-4-1.4-2.8-.8-4 2.7-1.4 3.3-2.4-.2-3 .8-3.8 2.8.6 4 .2 1.8-2.4 3-2.4z'/%3E%3Cpath d='m7.2 12.3 3.1 3.1 6.6-6.7' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
 }
   #roomWarsChat .rw-playerline{display:flex;align-items:center;gap:8px}
   #roomWarsChat .rw-profile{position:fixed;inset:0;background:#000b;z-index:99999;display:grid;place-items:center;padding:18px}
