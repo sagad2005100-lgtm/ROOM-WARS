@@ -92,23 +92,26 @@
   #roomWarsChat .rw-status{padding:7px 13px;min-height:25px;color:#e5c47f;font-size:10px;overflow-wrap:anywhere}
   #roomWarsChat .rw-hidden{display:none!important}
 .rw-verified{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:15px;
-  height:15px;
-  min-width:15px;
-  flex:0 0 15px;
-  margin:0 4px;
-  border-radius:50%;
-  background:#e53935;
-  color:#fff;
-  font-family:Arial,sans-serif;
-  font-size:10px;
-  font-weight:900;
-  line-height:1;
-  vertical-align:middle;
-  box-shadow:0 1px 4px #e5393555;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:14px!important;
+  height:14px!important;
+  min-width:14px!important;
+  flex:0 0 14px!important;
+  margin:0 4px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#e32636!important;
+  background-image:none!important;
+  color:#fff!important;
+  font-size:10px!important;
+  font-family:Arial,sans-serif!important;
+  font-weight:900!important;
+  line-height:14px!important;
+  box-shadow:none!important;
+  vertical-align:middle!important;
 }
   #roomWarsChat .rw-playerline{display:flex;align-items:center;gap:8px}
   #roomWarsChat .rw-profile{position:fixed;inset:0;background:#000b;z-index:99999;display:grid;place-items:center;padding:18px}
