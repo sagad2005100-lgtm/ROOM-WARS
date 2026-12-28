@@ -91,7 +91,21 @@
   @keyframes rwMicPulse{50%{box-shadow:0 0 0 9px #e34d4d10,0 0 25px #e34d4d70}}
   #roomWarsChat .rw-status{padding:7px 13px;min-height:25px;color:#e5c47f;font-size:10px;overflow-wrap:anywhere}
   #roomWarsChat .rw-hidden{display:none!important}
-  #roomWarsChat .rw-verified{color:#55b9ff;font-size:12px;margin-right:4px}
+#roomWarsChat .rw-verified{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+width:16px;
+height:16px;
+margin-right:5px;
+border-radius:50%;
+background:#3897f0;
+color:#fff;
+font-size:11px;
+font-weight:900;
+vertical-align:middle;
+box-shadow:0 1px 4px #3897f055;
+}
   #roomWarsChat .rw-playerline{display:flex;align-items:center;gap:8px}
   #roomWarsChat .rw-profile{position:fixed;inset:0;background:#000b;z-index:99999;display:grid;place-items:center;padding:18px}
   #roomWarsChat .rw-profile-card{width:min(100%,390px);background:#101e30;border:1px solid #d8b46e;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px #0009}
