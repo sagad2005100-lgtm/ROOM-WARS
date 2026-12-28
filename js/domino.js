@@ -38,6 +38,9 @@
     .rw-domino-btn.secondary{background:#263b57;color:white}
     .rw-domino-player{padding:12px;margin:7px 0;border-radius:10px;background:#172840;display:flex;justify-content:space-between}
     .rw-domino-code{font-size:30px;letter-spacing:7px;color:#f3ca69;text-align:center;font-weight:bold;padding:12px}
+    .rw-domino-hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+    .rw-domino-tile{min-width:48px;padding:10px 6px;border-radius:10px;background:#f4f0df;color:#172033;text-align:center;font-weight:900;font-size:18px;border:2px solid #d0c8ae;box-shadow:0 3px 0 #8d846d}
+    .rw-domino-board{min-height:70px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;padding:12px;background:#123b32;border-radius:12px;color:#fff}
     .rw-domino-muted{color:#a9bad3;font-size:13px;line-height:1.8}
     @media(max-width:380px){.rw-domino-menu{grid-template-columns:1fr}}
   `;
@@ -192,7 +195,11 @@
 
     if (playersError) throw playersError;
 
-    renderLobby(game, players || [], code);
+    if (game.status === "playing") {
+      await renderStartedGame(game, players || []);
+    } else {
+      renderLobby(game, players || [], code);
+    }
 
     channel = db.channel("domino-" + gameId)
       .on("postgres_changes", {
@@ -230,17 +237,22 @@
     if (playersError) return;
 
     const code = stage.dataset.gameCode || "";
-    renderLobby(game, players || [], code);
+
+    if (game.status === "playing") {
+      await renderStartedGame(game, players || []);
+    } else {
+      renderLobby(game, players || [], code);
+    }
   }
 
   function renderLobby(game, players, code) {
     const maxPlayers = game.mode === "1v1" ? 2 : 4;
 
     title.textContent = "🁫 طاولة الدومنة";
-
     stage.dataset.gameCode = code;
 
     const seats = [];
+
     for (let i = 0; i < maxPlayers; i++) {
       const player = players.find(p => p.seat === i);
       seats.push(`
@@ -272,6 +284,10 @@
         </p>
       </div>
 
+      ${game.status === "waiting" && players.length === maxPlayers
+        ? '<button class="rw-domino-btn" id="rwDominoStart">▶ بدء اللعبة وتوزيع الأحجار</button>'
+        : ""}
+
       <button class="rw-domino-btn secondary" id="rwDominoBack">العودة للقائمة</button>
     `;
 
@@ -286,6 +302,92 @@
 
     stage.querySelector("#rwDominoBack").onclick = showMenu;
 
+    const startButton = stage.querySelector("#rwDominoStart");
+    if (startButton) startButton.onclick = () => startGame(game.id);
+
+    message("");
+  }
+
+  async function startGame(gameId) {
+    try {
+      const startButton = stage.querySelector("#rwDominoStart");
+
+      if (startButton) {
+        startButton.disabled = true;
+        startButton.textContent = "جاري بدء المباراة...";
+      }
+
+      const { error } = await db.rpc("start_domino_game", {
+        p_game_id: gameId
+      });
+
+      if (error) throw error;
+
+      message("بدأت المباراة وتم توزيع الأحجار بنجاح.");
+      await refreshLobby();
+    } catch (error) {
+      message(error.message || "تعذر بدء المباراة.");
+      await refreshLobby();
+    }
+  }
+
+  async function renderStartedGame(game, players) {
+    const { user, name } = await getPlayerName();
+
+    const { data: handRow, error: handError } = await db
+      .from("domino_game_hands")
+      .select("tiles")
+      .eq("game_id", game.id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (handError) throw handError;
+
+    const hand = handRow?.tiles || [];
+    const myPlayer = players.find(player => player.user_id === user.id);
+    const mySeat = myPlayer?.seat;
+    const isMyTurn = mySeat === game.current_turn;
+
+    title.textContent = "🁫 مباراة الدومنة";
+
+    stage.innerHTML = `
+      <div class="rw-domino-box">
+        <h3>🏁 بدأت المباراة</h3>
+        <p class="rw-domino-muted">تم توزيع الأحجار حسب نمط اللعب.</p>
+        <p>النمط: <b>${game.mode === "1v1" ? "لاعب ضد لاعب" : "2 ضد 2"}</b></p>
+        <p>عدد أحجارك: <b>${hand.length}</b></p>
+        <p>الأحجار المتبقية للسحب: <b>${Number(game.boneyard_count || 0)}</b></p>
+      </div>
+
+      <div class="rw-domino-box">
+        <h3>🎯 دور اللعب</h3>
+        <p>${isMyTurn ? "🟢 الدور عليك" : "⏳ بانتظار دورك"}</p>
+        <p class="rw-domino-muted">اللاعب صاحب أعلى دبل يبدأ، وإذا لا يوجد دبل يبدأ صاحب أعلى مجموع.</p>
+      </div>
+
+      <div class="rw-domino-box">
+        <h3>🁫 ساحة اللعب</h3>
+        <div class="rw-domino-board">لم توضع أحجار على الساحة بعد</div>
+      </div>
+
+      <div class="rw-domino-box">
+        <h3>أحجارك يا ${escapeText(name)}</h3>
+        <div class="rw-domino-hand">
+          ${hand.map(tile => `
+            <div class="rw-domino-tile">
+              <span>${Number(tile.a)}</span>
+              <span>│</span>
+              <span>${Number(tile.b)}</span>
+            </div>
+          `).join("")}
+        </div>
+        <p class="rw-domino-muted">هذه أحجارك الخاصة، ولا يستطيع اللاعبون الآخرون رؤيتها.</p>
+      </div>
+
+      <button class="rw-domino-btn secondary" id="rwDominoBack">العودة للقائمة</button>
+    `;
+
+    stage.querySelector("#rwDominoBack").onclick = showMenu;
     message("");
   }
 
