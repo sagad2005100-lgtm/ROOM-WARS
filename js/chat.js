@@ -91,7 +91,7 @@
   @keyframes rwMicPulse{50%{box-shadow:0 0 0 9px #e34d4d10,0 0 25px #e34d4d70}}
   #roomWarsChat .rw-status{padding:7px 13px;min-height:25px;color:#e5c47f;font-size:10px;overflow-wrap:anywhere}
   #roomWarsChat .rw-hidden{display:none!important}
-.rw-verified{ .rw-verified{
+  .rw-verified{
 display:inline-flex;
 align-items:center;
 justify-content:center;
