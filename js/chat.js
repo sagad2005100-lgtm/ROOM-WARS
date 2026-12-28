@@ -380,4 +380,465 @@
   function renderInbox() {
     list.replaceChildren();
     const term = search.value.trim().toLowerCase();
-    const rows = conversation
+        const rows = conversations.filter(item => {
+      const name = chatNameFor(item).toLowerCase();
+      const preview = (latest[item.id]?.body || "").toLowerCase();
+      const matches = !term || name.includes(term) || preview.includes(term);
+      const matchesFilter = filter === "all" || item.kind === filter;
+      return matches && matchesFilter;
+    });
+
+    count.textContent = String(rows.length);
+    list.replaceChildren();
+
+    if (!rows.length) {
+      list.appendChild($("div", "لا توجد محادثات حالياً. ابدأ رسالة خاصة أو أنشئ مجموعة جديدة.", "rw-empty"));
+      return;
+    }
+
+    rows.forEach(item => {
+      const row = $("button", null, "rw-item");
+      row.type = "button";
+
+      const other = item.kind === "direct" ? findPlayer(getOther(item)?.user_id) : null;
+      const pic = avatarElement(other, item.kind === "group");
+
+      if (item.kind === "group" && item.avatar_url) {
+        const img = document.createElement("img");
+        img.src = item.avatar_url;
+        img.onerror = () => img.remove();
+        pic.replaceChildren(img);
+      }
+
+      const info = $("div", null, "rw-info");
+      const line = $("div", null, "rw-line");
+      const name = $("span", chatNameFor(item), "rw-name");
+      if (other?.is_verified) name.appendChild($("span", " ✓", "rw-verified"));
+
+      const time = $("span", timeText(latest[item.id]?.created_at || item.created_at), "rw-time");
+      line.append(name, time);
+
+      const last = latest[item.id];
+      const preview = last
+        ? (last.message_type === "audio" ? "🎤 رسالة صوتية" : last.body || "")
+        : "ابدأ المحادثة الآن";
+
+      info.append(line, $("div", preview, "rw-preview"));
+      row.append(pic, info);
+      row.addEventListener("click", () => openConversation(item.id));
+      list.appendChild(row);
+    });
+  }
+
+  async function loadMessages() {
+    if (!activeId) return;
+
+    const {data,error} = await db().from("chat_messages")
+      .select("id,conversation_id,sender_id,body,created_at,message_type,media_path,duration_seconds")
+      .eq("conversation_id", activeId)
+      .order("created_at", {ascending:true});
+
+    if (error) throw error;
+    await renderMessages(data || []);
+  }
+
+  async function renderMessages(messages) {
+    messageList.replaceChildren();
+
+    if (!messages.length) {
+      messageList.appendChild($("div", "ابدأ أول محادثة بينكم 👋", "rw-empty"));
+      return;
+    }
+
+    for (const msg of messages) {
+      const mine = msg.sender_id === uid();
+      const bubble = $("div", null, "rw-bubble" + (mine ? " mine" : ""));
+
+      if (!mine) {
+        const sender = findPlayer(msg.sender_id);
+        const senderName = $("div", null, "rw-sender");
+        senderName.textContent = (sender?.player_name || "لاعب") + verifiedMark(sender);
+        senderName.style.cursor = "pointer";
+        senderName.addEventListener("click", () => showProfile(sender));
+        bubble.appendChild(senderName);
+      }
+
+      if (msg.message_type === "audio" && msg.media_path) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.className = "rw-audio";
+        audio.preload = "none";
+
+        const {data,error} = await db().storage
+          .from("chat-audio")
+          .createSignedUrl(msg.media_path, 3600);
+
+        if (!error && data?.signedUrl) {
+          audio.src = data.signedUrl;
+        } else {
+          audio.style.display = "none";
+          bubble.appendChild($("div", "تعذر تحميل الرسالة الصوتية."));
+        }
+
+        bubble.appendChild(audio);
+        if (msg.duration_seconds) {
+          bubble.appendChild($("div", `${msg.duration_seconds} ثانية`, "rw-msgtime"));
+        }
+      } else {
+        bubble.appendChild($("div", msg.body || ""));
+      }
+
+      bubble.appendChild($("div", timeText(msg.created_at), "rw-msgtime"));
+      messageList.appendChild(bubble);
+    }
+
+    messageList.scrollTop = messageList.scrollHeight;
+  }
+
+  async function openConversation(id) {
+    const item = conversations.find(x => x.id === id);
+    if (!item) return;
+
+    activeId = id;
+    inbox.classList.add("rw-hidden");
+    chat.classList.remove("rw-hidden");
+
+    const other = item.kind === "direct" ? findPlayer(getOther(item)?.user_id) : null;
+    chatName.querySelector("strong").textContent = chatNameFor(item);
+    chatName.querySelector("small").textContent =
+      item.kind === "group" ? "مجموعة لاعبين" : "محادثة خاصة";
+
+    avatar.replaceChildren();
+    avatar.textContent = item.kind === "group" ? "👥" : "👤";
+
+    if (item.kind === "group" && item.avatar_url) {
+      const img = document.createElement("img");
+      img.src = item.avatar_url;
+      img.onerror = () => img.remove();
+      avatar.replaceChildren(img);
+    } else if (other?.avatar_url) {
+      const img = document.createElement("img");
+      img.src = other.avatar_url;
+      img.onerror = () => img.remove();
+      avatar.replaceChildren(img);
+    } else if (other?.player_name) {
+      avatar.textContent = other.player_name.charAt(0);
+    }
+
+    avatar.onclick = () => {
+      if (other) showProfile(other);
+    };
+
+    say("جارٍ تحميل الرسائل...");
+
+    try {
+      await loadMessages();
+      closeChannel();
+
+      channel = db()
+        .channel("room-wars-chat-" + id)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "chat_messages",
+          filter: "conversation_id=eq." + id
+        }, async () => {
+          try {
+            await loadMessages();
+            await loadInbox();
+          } catch (e) {
+            say("تعذر تحديث الرسائل: " + e.message);
+          }
+        })
+        .subscribe();
+
+      say("");
+      messageInput.focus();
+    } catch (e) {
+      say("تعذر تحميل الرسائل: " + e.message);
+    }
+  }
+
+  async function sendMessage() {
+    if (busy || !activeId) return;
+
+    const body = messageInput.value.trim();
+    if (!body) return;
+
+    busy = true;
+    send.disabled = true;
+
+    try {
+      const {error} = await db().from("chat_messages").insert({
+        conversation_id: activeId,
+        sender_id: uid(),
+        body,
+        message_type: "text"
+      });
+
+      if (error) throw error;
+
+      messageInput.value = "";
+      await loadMessages();
+      await loadInbox();
+      say("");
+    } catch (e) {
+      say("تعذر إرسال الرسالة: " + e.message);
+    } finally {
+      busy = false;
+      send.disabled = false;
+    }
+  }
+
+  async function uploadAudio(blob, duration) {
+    if (!activeId || !uid()) return;
+
+    const extension = blob.type.includes("mp4") ? "mp4" :
+      blob.type.includes("ogg") ? "ogg" : "webm";
+
+    const path = `${activeId}/${uid()}/${Date.now()}.${extension}`;
+
+    say("جارٍ إرسال الرسالة الصوتية...");
+
+    const {error:uploadError} = await db().storage
+      .from("chat-audio")
+      .upload(path, blob, {
+        contentType: blob.type || "audio/webm",
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const {error} = await db().from("chat_messages").insert({
+      conversation_id: activeId,
+      sender_id: uid(),
+      body: "🎤 رسالة صوتية",
+      message_type: "audio",
+      media_path: path,
+      duration_seconds: duration
+    });
+
+    if (error) throw error;
+
+    await loadMessages();
+    await loadInbox();
+    say("تم إرسال الرسالة الصوتية.");
+  }
+
+  async function startRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      say("تسجيل الصوت غير مدعوم في هذا المتصفح.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      audioChunks = [];
+
+      const options = MediaRecorder.isTypeSupported("audio/webm")
+        ? {mimeType:"audio/webm"}
+        : {};
+
+      recorder = new MediaRecorder(stream, options);
+      recordingStarted = Date.now();
+
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size) audioChunks.push(e.data);
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach(track => track.stop());
+
+        const duration = Math.max(1, Math.round((Date.now() - recordingStarted) / 1000));
+        const blob = new Blob(audioChunks, {
+          type: recorder.mimeType || "audio/webm"
+        });
+
+        mic.classList.remove("recording");
+        mic.textContent = "🎙";
+
+        if (duration > 300) {
+          say("الحد الأقصى للتسجيل 5 دقائق.");
+          return;
+        }
+
+        if (blob.size < 1000) {
+          say("التسجيل قصير جداً.");
+          return;
+        }
+
+        try {
+          await uploadAudio(blob, duration);
+        } catch (e) {
+          say("تعذر إرسال الصوت: " + e.message);
+        }
+      };
+
+      recorder.start();
+      mic.classList.add("recording");
+      mic.textContent = "■";
+      say("جارٍ التسجيل... اضغط المايك مرة ثانية للإرسال.");
+    } catch (e) {
+      say("لم نتمكن من تشغيل المايك: " + e.message);
+    }
+  }
+
+  function toggleRecording() {
+    if (recorder && recorder.state === "recording") {
+      recorder.stop();
+      return;
+    }
+
+    if (!activeId) {
+      say("افتح محادثة أولاً.");
+      return;
+    }
+
+    startRecording();
+  }
+
+  async function createDirect() {
+    const otherId = playerSelect.value;
+
+    if (!otherId) {
+      say("اختر لاعباً أولاً.");
+      return;
+    }
+
+    try {
+      say("جارٍ فتح المحادثة...");
+      const {data,error} = await db().rpc(
+        "create_or_get_direct_chat",
+        {p_other_user_id:otherId}
+      );
+
+      if (error) throw error;
+
+      await loadInbox();
+      await openConversation(data);
+      directForm.classList.add("rw-hidden");
+      say("");
+    } catch (e) {
+      say("تعذر إنشاء المحادثة: " + e.message);
+    }
+  }
+
+  async function createGroup() {
+    const title = groupName.value.trim();
+    const memberIds = [...membersBox.querySelectorAll('input[type="checkbox"]:checked')]
+      .map(x => x.value);
+
+    if (title.length < 2) {
+      say("اسم المجموعة يجب أن يكون حرفين على الأقل.");
+      return;
+    }
+
+    if (!memberIds.length) {
+      say("اختر لاعباً واحداً على الأقل.");
+      return;
+    }
+
+    const avatarUrl = groupAvatar.value.trim();
+
+    if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) {
+      say("رابط الصورة يجب أن يبدأ بـ https:// أو http://");
+      return;
+    }
+
+    try {
+      say("جارٍ إنشاء المجموعة...");
+      const {data,error} = await db().rpc("create_group_chat", {
+        p_title: title,
+        p_member_ids: memberIds,
+        p_avatar_url: avatarUrl || null
+      });
+
+      if (error) throw error;
+
+      groupName.value = "";
+      groupAvatar.value = "";
+      membersBox.querySelectorAll('input[type="checkbox"]').forEach(x => x.checked = false);
+      groupForm.classList.add("rw-hidden");
+
+      await loadInbox();
+      await openConversation(data);
+      say("");
+    } catch (e) {
+      say("تعذر إنشاء المجموعة: " + e.message);
+    }
+  }
+
+  function backToInbox() {
+    activeId = null;
+    closeChannel();
+    chat.classList.add("rw-hidden");
+    inbox.classList.remove("rw-hidden");
+    loadInbox().catch(e => say("تعذر تحديث المحادثات: " + e.message));
+  }
+
+  directBtn.addEventListener("click", () => {
+    directForm.classList.toggle("rw-hidden");
+    groupForm.classList.add("rw-hidden");
+  });
+
+  groupBtn.addEventListener("click", () => {
+    groupForm.classList.toggle("rw-hidden");
+    directForm.classList.add("rw-hidden");
+  });
+
+  cancelDirect.addEventListener("click", () => directForm.classList.add("rw-hidden"));
+  cancelGroup.addEventListener("click", () => groupForm.classList.add("rw-hidden"));
+
+  openDirectBtn.addEventListener("click", createDirect);
+  createGroupBtn.addEventListener("click", createGroup);
+
+  back.addEventListener("click", backToInbox);
+  send.addEventListener("click", sendMessage);
+  mic.addEventListener("click", toggleRecording);
+
+  messageInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") sendMessage();
+  });
+
+  search.addEventListener("input", renderInbox);
+
+  refresh.addEventListener("click", () => {
+    loadInbox().catch(e => say("تعذر التحديث: " + e.message));
+    loadPlayers().catch(e => say("تعذر تحميل اللاعبين: " + e.message));
+  });
+
+  reloadMessages.addEventListener("click", () => {
+    loadMessages().catch(e => say("تعذر تحديث الرسائل: " + e.message));
+  });
+
+  if (typeof client !== "undefined" && client.auth) {
+    client.auth.onAuthStateChange(async (_event, session) => {
+      if (!session?.user) {
+        conversations = [];
+        participants = [];
+        players = [];
+        latest = {};
+        activeId = null;
+        closeChannel();
+        list.replaceChildren();
+        messageList.replaceChildren();
+        say("سجّل الدخول لعرض رسائلك.");
+        return;
+      }
+
+      try {
+        await loadPlayers();
+        await loadInbox();
+      } catch (e) {
+        say("تعذر تحميل الرسائل: " + e.message);
+      }
+    });
+  }
+
+  loadPlayers().then(loadInbox).catch(e => {
+    say("تعذر تشغيل المحادثات: " + e.message);
+  });
+
+  window.addEventListener("beforeunload", closeChannel);
+
+})();
