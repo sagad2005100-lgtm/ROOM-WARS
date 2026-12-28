@@ -84,9 +84,11 @@
   #roomWarsChat .rw-msgtime{font-size:9px;color:#a9b5c6;text-align:left;margin-top:5px}
   #roomWarsChat .rw-composer{display:flex;gap:7px;padding:11px;background:#101e30;border-top:1px solid #725c32;align-items:center}
   #roomWarsChat .rw-composer input{flex:1;min-width:0;height:44px;border:1px solid #4a5260;border-radius:25px;background:#091321;color:white;padding:10px 14px;font:inherit;font-size:13px;outline:none}
-  #roomWarsChat .rw-send,.rw-mic{width:43px;height:43px;flex:0 0 43px;border-radius:50%;border:0;background:linear-gradient(135deg,#d8b46e,#94703b);color:#101827;font-size:18px}
-  #roomWarsChat .rw-mic{background:#172943;border:1px solid #d8b46e;color:#f5d99d}
-  #roomWarsChat .rw-mic.recording{background:#9e3434;color:white;border-color:#ff7777}
+  #roomWarsChat .rw-send{width:46px;height:46px;flex:0 0 46px;border-radius:16px;border:0;background:linear-gradient(145deg,#f5d99d,#b88a42);color:#101827;font-size:21px;box-shadow:0 5px 16px #d8b46e30}
+  #roomWarsChat .rw-mic{width:48px;height:48px;flex:0 0 48px;border-radius:17px;border:1px solid #c9a45e;background:linear-gradient(145deg,#203550,#101c2d);color:#f5d99d;font-size:22px;box-shadow:0 4px 15px #0005,inset 0 1px 0 #ffffff18;transition:.25s}
+  #roomWarsChat .rw-mic:active{transform:scale(.92)}
+  #roomWarsChat .rw-mic.recording{background:linear-gradient(145deg,#e34d4d,#8f202b);color:white;border:1px solid #ff8585;box-shadow:0 0 0 5px #e34d4d25,0 0 22px #e34d4d55;animation:rwMicPulse 1.2s infinite}
+  @keyframes rwMicPulse{50%{box-shadow:0 0 0 9px #e34d4d10,0 0 25px #e34d4d70}}
   #roomWarsChat .rw-status{padding:7px 13px;min-height:25px;color:#e5c47f;font-size:10px;overflow-wrap:anywhere}
   #roomWarsChat .rw-hidden{display:none!important}
   #roomWarsChat .rw-verified{color:#55b9ff;font-size:12px;margin-right:4px}
