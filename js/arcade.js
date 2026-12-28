@@ -10,7 +10,7 @@
 
   const page = document.getElementById("rwPage_arcade");
   if (!page) return;
-
+const challenges = document.getElementById("myGame");
   page.innerHTML = `
     <h2 id="rwPageTitle">🎮 ساحة الألعاب</h2>
     <p class="muted">ألعاب سريعة وممتعة. اختار لعبتك!</p>
