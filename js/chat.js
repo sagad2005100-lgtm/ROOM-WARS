@@ -95,17 +95,26 @@
 display:inline-flex;
 align-items:center;
 justify-content:center;
-width:16px;
-height:16px;
-min-width:16px;
-flex:0 0 16px;
-margin-right:5px;
+width:13px;
+height:13px;
+min-width:13px;
+flex:0 0 13px;
+margin-right:4px;
 background:#3897f0;
 color:#fff;
-font-size:10px;
+font-family:Arial,sans-serif;
+font-size:9px;
 font-weight:900;
 line-height:1;
-clip-path:polygon(50% 0%,61% 12%,78% 5%,82% 23%,100% 32%,89% 50%,100% 68%,82% 77%,78% 95%,61% 88%,50% 100%,39% 88%,22% 95%,18% 77%,0% 68%,11% 50%,0% 32%,18% 23%,22% 5%,39% 12%) !important;
+clip-path:polygon(
+50% 0%,60% 7%,72% 3%,79% 13%,
+91% 12%,94% 25%,100% 35%,94% 46%,
+98% 58%,88% 67%,87% 80%,74% 82%,
+65% 97%,53% 91%,41% 100%,33% 88%,
+20% 89%,18% 76%,6% 69%,11% 56%,
+0% 45%,9% 34%,7% 21%,21% 18%,
+30% 5%,42% 10%
+);
 }
   #roomWarsChat .rw-playerline{display:flex;align-items:center;gap:8px}
   #roomWarsChat .rw-profile{position:fixed;inset:0;background:#000b;z-index:99999;display:grid;place-items:center;padding:18px}
