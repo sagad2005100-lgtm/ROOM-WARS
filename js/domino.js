@@ -128,6 +128,7 @@
     });
 
     stage.querySelector("#rwDominoCreate").onclick = createGame;
+    stage.querySelector("#rwDominoRobot").onclick = startRobotGame;
     stage.querySelector("#rwDominoJoin").onclick = () => {
       const code = stage.querySelector("#rwDominoCode").value.trim().toUpperCase();
       if (code.length !== 6) {
