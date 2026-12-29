@@ -71,26 +71,172 @@
   #roomWarsChat .rw-member input{width:17px;height:17px;margin:0;accent-color:#d8b46e}
   #roomWarsChat .rw-form-actions{display:flex;gap:8px;margin-top:10px}
   #roomWarsChat .rw-form-actions button{flex:1}
-  #roomWarsChat .rw-chat{background:#091321}
-  #roomWarsChat .rw-chathead{display:flex;align-items:center;gap:9px;padding:12px;border-bottom:1px solid #725c32;background:#14243a}
-  #roomWarsChat .rw-chatname{flex:1;min-width:0}
-  #roomWarsChat .rw-chatname strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f5d99d}
-  #roomWarsChat .rw-chatname small{display:block;color:#a9b5c6;font-size:10px;margin-top:5px}
-  #roomWarsChat .rw-messages{height:min(58vh,520px);min-height:320px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:15px;background:#091321}
-  #roomWarsChat .rw-day{align-self:center;padding:6px 12px;border-radius:20px;background:#172943;color:#d8b46e;font-size:10px;margin:5px}
-  #roomWarsChat .rw-bubble{max-width:84%;width:fit-content;padding:10px 13px;border:1px solid #4a5260;border-radius:15px 15px 15px 5px;background:#172943;color:#f0f5ff;font-size:13px;line-height:1.8;overflow-wrap:anywhere;white-space:pre-wrap}
-  #roomWarsChat .rw-bubble.mine{align-self:flex-start;background:#3d3528;border-color:#94703b;border-radius:15px 15px 5px 15px}
-  #roomWarsChat .rw-sender{font-size:10px;color:#e5c47f;font-weight:900;margin-bottom:4px}
-  #roomWarsChat .rw-msgtime{font-size:9px;color:#a9b5c6;text-align:left;margin-top:5px}
-  #roomWarsChat .rw-composer{display:flex;gap:7px;padding:11px;background:#101e30;border-top:1px solid #725c32;align-items:center}
-  #roomWarsChat .rw-composer input{flex:1;min-width:0;height:44px;border:1px solid #4a5260;border-radius:25px;background:#091321;color:white;padding:10px 14px;font:inherit;font-size:13px;outline:none}
-  #roomWarsChat .rw-send{width:46px;height:46px;flex:0 0 46px;border-radius:16px;border:0;background:linear-gradient(145deg,#f5d99d,#b88a42);color:#101827;font-size:21px;box-shadow:0 5px 16px #d8b46e30}
-  #roomWarsChat .rw-mic{width:48px;height:48px;flex:0 0 48px;border-radius:17px;border:1px solid #c9a45e;background:linear-gradient(145deg,#203550,#101c2d);color:#f5d99d;font-size:22px;box-shadow:0 4px 15px #0005,inset 0 1px 0 #ffffff18;transition:.25s}
-  #roomWarsChat .rw-mic:active{transform:scale(.92)}
-  #roomWarsChat .rw-mic.recording{background:linear-gradient(145deg,#e34d4d,#8f202b);color:white;border:1px solid #ff8585;box-shadow:0 0 0 5px #e34d4d25,0 0 22px #e34d4d55;animation:rwMicPulse 1.2s infinite}
-  @keyframes rwMicPulse{50%{box-shadow:0 0 0 9px #e34d4d10,0 0 25px #e34d4d70}}
-  #roomWarsChat .rw-status{padding:7px 13px;min-height:25px;color:#e5c47f;font-size:10px;overflow-wrap:anywhere}
-  #roomWarsChat .rw-hidden{display:none!important}
+  #roomWarsChat .rw-chat{
+    background:linear-gradient(160deg,#0b1728,#07101d);
+  }
+  #roomWarsChat .rw-chathead{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px;
+    border-bottom:1px solid #b58a4938;
+    background:linear-gradient(120deg,#172b43,#101c2d);
+  }
+  #roomWarsChat .rw-chatname{
+    flex:1;
+    min-width:0;
+  }
+  #roomWarsChat .rw-chatname strong{
+    display:block;
+    font-size:14px;
+    font-weight:800;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#f7dfae;
+  }
+  #roomWarsChat .rw-chatname small{
+    display:block;
+    color:#91a6bd;
+    font-size:10px;
+    margin-top:5px;
+  }
+  #roomWarsChat .rw-messages{
+    height:min(58vh,520px);
+    min-height:320px;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+    padding:16px 13px;
+    background:
+      radial-gradient(ellipse at top,#172b421c,transparent 65%),
+      #091321;
+  }
+  #roomWarsChat .rw-day{
+    align-self:center;
+    padding:6px 14px;
+    border:1px solid #d2ad6730;
+    border-radius:20px;
+    background:#17263a;
+    color:#d8b46e;
+    font-size:10px;
+    margin:7px;
+  }
+  #roomWarsChat .rw-bubble{
+    max-width:84%;
+    width:fit-content;
+    padding:11px 14px;
+    border:1px solid #ffffff12;
+    border-radius:17px 17px 17px 5px;
+    background:linear-gradient(145deg,#1b3049,#14243a);
+    color:#f0f5ff;
+    font-size:13px;
+    line-height:1.8;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+    box-shadow:0 4px 12px #0002;
+  }
+  #roomWarsChat .rw-bubble.mine{
+    align-self:flex-start;
+    background:linear-gradient(145deg,#59452b,#382e24);
+    border-color:#d2ad6745;
+    border-radius:17px 17px 5px 17px;
+  }
+  #roomWarsChat .rw-sender{
+    font-size:10px;
+    color:#eac77f;
+    font-weight:900;
+    margin-bottom:5px;
+  }
+  #roomWarsChat .rw-msgtime{
+    font-size:9px;
+    color:#a9b5c6;
+    text-align:left;
+    margin-top:6px;
+  }
+  #roomWarsChat .rw-composer{
+    display:flex;
+    gap:9px;
+    padding:12px;
+    background:linear-gradient(145deg,#14243a,#0e1929);
+    border-top:1px solid #c39a5538;
+    align-items:center;
+  }
+  #roomWarsChat .rw-composer input{
+    flex:1;
+    min-width:0;
+    height:46px;
+    border:1px solid #c4a06440;
+    border-radius:25px;
+    background:#091321;
+    color:white;
+    padding:10px 16px;
+    font:inherit;
+    font-size:13px;
+    outline:none;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  #roomWarsChat .rw-composer input:focus{
+    border-color:#d7b36f;
+    box-shadow:0 0 0 3px #d7b36f18;
+  }
+  #roomWarsChat .rw-send{
+    width:46px;
+    height:46px;
+    flex:0 0 46px;
+    border-radius:16px;
+    border:1px solid #ffe0a45c;
+    background:linear-gradient(145deg,#ffe1a0,#b88a42);
+    color:#101827;
+    font-size:21px;
+    box-shadow:0 5px 16px #d8b46e30;
+    transition:transform .2s,filter .2s;
+  }
+  #roomWarsChat .rw-send:active{
+    transform:scale(.91);
+    filter:brightness(1.1);
+  }
+  #roomWarsChat .rw-mic{
+    width:46px;
+    height:46px;
+    flex:0 0 46px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:16px;
+    border:1px solid #d7b36f70;
+    background:linear-gradient(145deg,#29415d,#101c2d);
+    color:#f5d99d;
+    font-size:21px;
+    box-shadow:0 5px 14px #0004,inset 0 1px 0 #ffffff20;
+    transition:all .2s ease;
+  }
+  #roomWarsChat .rw-mic:active{
+    transform:scale(.91);
+  }
+  #roomWarsChat .rw-mic.recording{
+    background:linear-gradient(145deg,#ed5555,#981e2b);
+    color:white;
+    border:1px solid #ff9999;
+    box-shadow:0 0 0 5px #e34d4d20,0 0 22px #e34d4d55;
+    animation:rwMicPulse 1.2s infinite;
+  }
+  @keyframes rwMicPulse{
+    50%{
+      box-shadow:0 0 0 9px #e34d4d10,0 0 25px #e34d4d70;
+    }
+  }
+  #roomWarsChat .rw-status{
+    padding:7px 13px;
+    min-height:25px;
+    color:#e5c47f;
+    font-size:10px;
+    overflow-wrap:anywhere;
+  }
+  #roomWarsChat .rw-hidden{
+    display:none!important;
+  }
 #roomWarsChat .rw-verified{
   display:inline-flex!important;
   align-items:center!important;
