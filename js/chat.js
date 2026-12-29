@@ -848,7 +848,7 @@ if (mark) senderName.appendChild(mark);
 
       recorder.start();
       mic.classList.add("recording");
-      mic.textContent = "■";
+      mic.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>';
       say("جارٍ التسجيل... اضغط المايك مرة ثانية للإرسال.");
     } catch (e) {
       say("لم نتمكن من تشغيل المايك: " + e.message);
