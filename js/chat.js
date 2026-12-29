@@ -827,7 +827,7 @@ if (mark) senderName.appendChild(mark);
         });
 
         mic.classList.remove("recording");
-        mic.textContent = "🎙";
+        mic.innerHTML = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>';
 
         if (duration > 300) {
           say("الحد الأقصى للتسجيل 5 دقائق.");
