@@ -635,11 +635,22 @@ if (mark) senderName.appendChild(mark);
         bubble.appendChild(senderName);
       }
 
-      if (msg.message_type === "audio" && msg.media_path) {
+            if (msg.message_type === "audio" && msg.media_path) {
+        const voice = $("div", null, "rw-voice");
         const audio = document.createElement("audio");
-        audio.controls = true;
-        audio.className = "rw-audio";
-        audio.preload = "none";
+        audio.preload = "metadata";
+
+        const play = $("button", null, "rw-voice-play");
+        play.type = "button";
+        play.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+
+        const track = $("div", null, "rw-voice-track");
+        const progress = $("div", null, "rw-voice-progress");
+        track.appendChild(progress);
+
+        const duration = $("span", "0:00", "rw-voice-duration");
+
+        voice.append(play, track, duration, audio);
 
         const {data,error} = await db().storage
           .from("chat-audio")
@@ -648,14 +659,39 @@ if (mark) senderName.appendChild(mark);
         if (!error && data?.signedUrl) {
           audio.src = data.signedUrl;
         } else {
-          audio.style.display = "none";
-          bubble.appendChild($("div", "تعذر تحميل الرسالة الصوتية."));
+          voice.textContent = "تعذر تحميل الرسالة الصوتية.";
         }
 
-        bubble.appendChild(audio);
-        if (msg.duration_seconds) {
-          bubble.appendChild($("div", `${msg.duration_seconds} ثانية`, "rw-msgtime"));
-        }
+        play.addEventListener("click", async () => {
+          if (audio.paused) {
+            await audio.play();
+          } else {
+            audio.pause();
+          }
+        });
+
+        audio.addEventListener("play", () => {
+          play.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>';
+        });
+
+        audio.addEventListener("pause", () => {
+          play.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+        });
+
+        audio.addEventListener("timeupdate", () => {
+          const total = audio.duration || 0;
+          const current = audio.currentTime || 0;
+          progress.style.width = total ? (current / total * 100) + "%" : "0%";
+          duration.textContent = Math.floor(current / 60) + ":" + String(Math.floor(current % 60)).padStart(2,"0");
+        });
+
+        audio.addEventListener("ended", () => {
+          progress.style.width = "0%";
+          duration.textContent = "0:00";
+        });
+
+        bubble.appendChild(voice);
+      } else {
       } else {
         bubble.appendChild($("div", msg.body || ""));
       }
