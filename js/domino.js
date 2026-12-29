@@ -373,12 +373,34 @@
       <div class="rw-domino-box">
         <h3>أحجارك يا ${escapeText(name)}</h3>
         <div class="rw-domino-hand">
-          ${hand.map(tile => `
-            <div class="rw-domino-tile">
-              <span>${Number(tile.a)}</span>
-              <span>│</span>
-              <span>${Number(tile.b)}</span>
+                    ${hand.map(tile => `
+            <div class="rw-domino-tile" style="
+              width:68px;
+              min-width:68px;
+              height:112px;
+              box-sizing:border-box;
+              background:linear-gradient(145deg,#fffef8,#e9e3d5);
+              border:2px solid #c5b99f;
+              border-radius:10px;
+              box-shadow:0 4px 9px #0006,inset 0 1px 3px #fff;
+              display:flex;
+              flex-direction:column;
+              align-items:center;
+              justify-content:space-evenly;
+              color:#171717;
+              font-size:30px;
+              font-weight:bold;
+              overflow:hidden;
+            ">
+              <span style="height:43%;display:flex;align-items:center;justify-content:center;">
+                ${["","⚀","⚁","⚂","⚃","⚄","⚅"][Number(tile.a)]}
+              </span>
+              <span style="width:80%;height:2px;background:#8e826c;"></span>
+              <span style="height:43%;display:flex;align-items:center;justify-content:center;">
+                ${["","⚀","⚁","⚂","⚃","⚄","⚅"][Number(tile.b)]}
+              </span>
             </div>
+          `).join("")}
           `).join("")}
         </div>
         <p class="rw-domino-muted">هذه أحجارك الخاصة، ولا يستطيع اللاعبون الآخرون رؤيتها.</p>
