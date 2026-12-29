@@ -128,7 +128,7 @@
     });
 
     stage.querySelector("#rwDominoCreate").onclick = createGame;
-    stage.querySelector("#rwDominoRobot").onclick = () => {
+    stage.querySelector("#rwDominoRobot").onclick = () => alert("زر الروبوت يعمل");
   try {
     startRobotGame();
   } catch (error) {
