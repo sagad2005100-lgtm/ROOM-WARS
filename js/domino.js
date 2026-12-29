@@ -132,7 +132,248 @@
       joinGame(code);
     };
   }
+  function startRobotGame() {
+    stopRealtime();
+    currentGame = null;
 
+    const allTiles = [];
+    for (let a = 0; a <= 6; a++) {
+      for (let b = a; b <= 6; b++) {
+        allTiles.push({ a, b });
+      }
+    }
+
+    allTiles.sort(() => Math.random() - 0.5);
+
+    const myHand = allTiles.slice(0, 7);
+    const botHand = allTiles.slice(7, 14);
+    const stock = allTiles.slice(14);
+
+    let board = [];
+    let myTurn = true;
+    let passes = 0;
+    let finished = false;
+
+    title.textContent = "🁫 الدومنة ضد الروبوت";
+    message("بدأت المباراة! أنت تبدأ اللعب.");
+
+    function canPlay(tile) {
+      if (board.length === 0) return true;
+
+      const left = board[0].a;
+      const right = board[board.length - 1].b;
+
+      return tile.a === left || tile.b === left ||
+             tile.a === right || tile.b === right;
+    }
+
+    function playTile(hand, index, side) {
+      const tile = hand[index];
+
+      if (board.length === 0) {
+        board.push({ ...tile });
+      } else if (side === "left") {
+        if (tile.b === board[0].a) {
+          board.unshift({ ...tile });
+        } else if (tile.a === board[0].a) {
+          board.unshift({ a: tile.b, b: tile.a });
+        } else {
+          return false;
+        }
+      } else {
+        if (tile.a === board[board.length - 1].b) {
+          board.push({ ...tile });
+        } else if (tile.b === board[board.length - 1].b) {
+          board.push({ a: tile.b, b: tile.a });
+        } else {
+          return false;
+        }
+      }
+
+      hand.splice(index, 1);
+      passes = 0;
+      return true;
+    }
+
+    function finish(winner) {
+      finished = true;
+      render();
+
+      message(
+        winner === "you"
+          ? "🏆 مبروك! فزت على الروبوت."
+          : winner === "bot"
+            ? "🤖 الروبوت فاز هذه المرة!"
+            : "🤝 انتهت المباراة بالتعادل."
+      );
+    }
+
+    function botTurn() {
+      if (finished) return;
+
+      const options = [];
+
+      botHand.forEach((tile, index) => {
+        if (canPlay(tile)) options.push(index);
+      });
+
+      if (options.length) {
+        const index = options[Math.floor(Math.random() * options.length)];
+        const tile = botHand[index];
+
+        let side = "right";
+
+        if (board.length && tile.a !== board[board.length - 1].b &&
+            (tile.a === board[0].a || tile.b === board[0].a)) {
+          side = "left";
+        }
+
+        playTile(botHand, index, side);
+
+        if (botHand.length === 0) {
+          finish("bot");
+          return;
+        }
+
+        myTurn = true;
+        message("دورك الآن.");
+        render();
+        return;
+      }
+
+      if (stock.length) {
+        botHand.push(stock.pop());
+        message("الروبوت يسحب حجراً...");
+        render();
+        setTimeout(botTurn, 700);
+        return;
+      }
+
+      passes++;
+      if (passes >= 2) {
+        finish("draw");
+        return;
+      }
+
+      myTurn = true;
+      message("الروبوت لا يملك حركة. دورك الآن.");
+      render();
+    }
+
+    function render() {
+      const tileHTML = tile => `
+        <div class="rw-domino-tile" style="
+          width:54px;min-width:54px;height:88px;
+          box-sizing:border-box;display:flex;
+          flex-direction:column;justify-content:space-evenly;
+          align-items:center;padding:3px;
+          background:linear-gradient(145deg,#fffef8,#e9e3d5);
+          border:2px solid #c5b99f;border-radius:9px;
+          box-shadow:0 3px 7px #0006;color:#171717;
+        ">
+          <span>${tile.a}</span>
+          <span style="width:80%;height:2px;background:#8e826c"></span>
+          <span>${tile.b}</span>
+        </div>
+      `;
+
+      stage.innerHTML = `
+        <div class="rw-domino-box">
+          <h3>🤖 الروبوت</h3>
+          <p>الأحجار المتبقية: <b>${botHand.length}</b></p>
+          <p class="rw-domino-muted">أحجار الروبوت مخفية.</p>
+        </div>
+
+        <div class="rw-domino-box">
+          <h3>🏁 طاولة اللعب</h3>
+          <div class="rw-domino-board" style="min-height:110px;gap:6px;">
+            ${board.length
+              ? board.map(tileHTML).join("")
+              : "ابدأ بوضع أول حجر"}
+          </div>
+          <p class="rw-domino-muted">الأحجار المتبقية للسحب: ${stock.length}</p>
+        </div>
+
+        <div class="rw-domino-box">
+          <h3>🁫 أحجارك (${myHand.length})</h3>
+          <div class="rw-domino-hand">
+            ${myHand.map((tile, index) => `
+              <button class="rw-domino-tile"
+                data-tile="${index}"
+                style="width:55px;min-width:55px;height:90px;display:flex;
+                flex-direction:column;justify-content:space-evenly;
+                align-items:center;padding:3px;">
+                <span>${tile.a}</span>
+                <span style="width:80%;height:2px;background:#8e826c"></span>
+                <span>${tile.b}</span>
+              </button>
+            `).join("")}
+          </div>
+          <p class="rw-domino-muted">اضغط على الحجر المناسب لوضعه على الطاولة.</p>
+        </div>
+
+        <button class="rw-domino-btn secondary" id="rwRobotDraw"
+          ${!myTurn || finished || !stock.length ? "disabled" : ""}>
+          سحب حجر
+        </button>
+
+        <button class="rw-domino-btn secondary" id="rwRobotBack">
+          العودة للقائمة
+        </button>
+      `;
+
+      stage.querySelectorAll("[data-tile]").forEach(button => {
+        button.onclick = () => {
+          if (!myTurn || finished) return;
+
+          const index = Number(button.dataset.tile);
+          const tile = myHand[index];
+
+          if (!canPlay(tile)) {
+            message("هذا الحجر لا يناسب أطراف الساحة.");
+            return;
+          }
+
+          let side = "right";
+
+          if (board.length &&
+              tile.a !== board[board.length - 1].b &&
+              (tile.a === board[0].a || tile.b === board[0].a)) {
+            side = "left";
+          }
+
+          if (!playTile(myHand, index, side)) return;
+
+          if (myHand.length === 0) {
+            finish("you");
+            return;
+          }
+
+          myTurn = false;
+          message("الروبوت يفكر...");
+          render();
+          setTimeout(botTurn, 900);
+        };
+      });
+
+      stage.querySelector("#rwRobotDraw").onclick = () => {
+        if (!myTurn || finished || !stock.length) return;
+
+        myHand.push(stock.pop());
+        render();
+
+        if (!myHand.some(canPlay)) {
+          message("سحبت حجراً. لا يوجد حجر مناسب حالياً.");
+        } else {
+          message("سحبت حجراً. اختر حركتك.");
+        }
+      };
+
+      stage.querySelector("#rwRobotBack").onclick = showMenu;
+    }
+
+    render();
+  }
   async function createGame() {
     try {
       message("جاري إنشاء الطاولة...");
