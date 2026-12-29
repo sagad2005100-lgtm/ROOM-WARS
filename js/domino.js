@@ -99,7 +99,12 @@
           <small>فريقان • أربعة لاعبين</small>
         </button>
       </div>
-
+<div class="rw-domino-box">
+  <button class="rw-domino-btn" id="rwDominoRobot">
+    🤖 العب ضد الروبوت
+  </button>
+  <p class="rw-domino-muted">تدريب فردي بدون انتظار لاعب آخر.</p>
+</div>
       <div class="rw-domino-box">
         <button class="rw-domino-btn" id="rwDominoCreate">＋ إنشاء طاولة جديدة</button>
         <p class="rw-domino-muted">أنشئ طاولة وشارك رمزها مع أصدقائك.</p>
