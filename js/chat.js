@@ -692,7 +692,6 @@ if (mark) senderName.appendChild(mark);
 
         bubble.appendChild(voice);
       } else {
-      } else {
         bubble.appendChild($("div", msg.body || ""));
       }
 
