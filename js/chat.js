@@ -271,6 +271,57 @@
   #roomWarsChat .rw-stat{padding:12px;background:#172943;border:1px solid #4a5260;border-radius:12px;font-size:11px;color:#b8c2d0}
   #roomWarsChat .rw-stat strong{display:block;color:#f5d99d;font-size:16px;margin-bottom:4px}
   #roomWarsChat .rw-audio{display:block;width:100%;max-width:260px;height:38px;margin:5px 0}
+    #roomWarsChat .rw-voice{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    width:250px;
+    max-width:100%;
+    min-height:58px;
+    padding:9px 11px;
+    margin:5px 0;
+    border:1px solid #d8b46e35;
+    border-radius:18px;
+    background:linear-gradient(145deg,#203650,#122238);
+    direction:ltr;
+  }
+  #roomWarsChat .rw-voice-play{
+    width:39px;
+    height:39px;
+    flex:0 0 39px;
+    display:grid;
+    place-items:center;
+    border:0;
+    border-radius:50%;
+    background:linear-gradient(145deg,#ffe1a0,#c29449);
+    color:#142238;
+  }
+  #roomWarsChat .rw-voice-track{
+    position:relative;
+    flex:1;
+    height:25px;
+    overflow:hidden;
+    border-radius:5px;
+    background:repeating-linear-gradient(90deg,#a9bdd1 0 3px,transparent 3px 7px);
+    opacity:.8;
+  }
+  #roomWarsChat .rw-voice-progress{
+    position:absolute;
+    inset:0 auto 0 0;
+    width:0%;
+    background:repeating-linear-gradient(90deg,#f5d99d 0 3px,transparent 3px 7px);
+  }
+  #roomWarsChat .rw-voice-duration{
+    min-width:34px;
+    color:#f5d99d;
+    font-size:10px;
+    font-weight:700;
+    direction:ltr;
+    text-align:center;
+  }
+  #roomWarsChat .rw-voice audio{
+    display:none;
+  }
   @media(max-width:390px){#roomWarsChat .rw-inbox{padding:11px}#roomWarsChat .rw-bubble{max-width:90%}}
   `;
   document.head.appendChild(style);
